@@ -64,21 +64,21 @@ class CommunityTest extends TestCase
         $creator = User::factory()->create();
         $other = User::factory()->create();
         $community = $this->makeCommunity($creator);
-        $post = ['title' => 'Help needed', 'body' => 'Anyone free on Friday?'];
+        $post = ['body' => 'Anyone free on Friday?'];
 
         $this->actingAs($other)->post("/communities/{$community->id}/discussions", $post)->assertForbidden();
 
         $this->actingAs($other)->post("/communities/{$community->id}/join");
         $this->actingAs($other)->post("/communities/{$community->id}/discussions", $post)->assertRedirect();
 
-        $this->assertDatabaseHas('discussions', ['title' => 'Help needed', 'user_id' => $other->id]);
+        $this->assertDatabaseHas('discussions', ['body' => 'Anyone free on Friday?', 'user_id' => $other->id]);
     }
 
     public function test_member_can_reply_to_a_discussion(): void
     {
         $creator = User::factory()->create();
         $community = $this->makeCommunity($creator);
-        $discussion = $community->discussions()->create(['user_id' => $creator->id, 'title' => 'T', 'body' => 'B']);
+        $discussion = $community->discussions()->create(['user_id' => $creator->id, 'body' => 'B']);
 
         $this->actingAs($creator)
             ->post("/discussions/{$discussion->id}/replies", ['body' => 'I can help'])

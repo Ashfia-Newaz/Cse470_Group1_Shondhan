@@ -45,7 +45,7 @@ class Community extends Model
             ->when($area, fn ($q) => $q->where('area', $area))
             ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                  ->orWhere('area', 'like', "%{$search}%");
             }));
     }
 }

@@ -4,60 +4,71 @@
 
 @section('content')
     <div class="page-head">
-        <div>
-            <span class="badge">{{ $community->area }}</span>
-            <h1>{{ $community->name }}</h1>
-            <p class="muted">{{ $community->description }}</p>
-            <p class="meta">{{ $community->members_count }} members · created by {{ $community->creator->name }}</p>
-        </div>
-        <div class="actions">
-            @auth
-                @if ($isMember)
-                    @unless ($community->isCreator(auth()->user()))
-                        <form method="POST" action="{{ route('communities.leave', $community) }}">
-                            @csrf
-                            <button class="btn btn-ghost">Leave</button>
-                        </form>
-                    @endunless
-                @else
-                    <form method="POST" action="{{ route('communities.join', $community) }}">
-                        @csrf
-                        <button class="btn">Join community</button>
-                    </form>
-                @endif
-                @if ($community->isCreator(auth()->user()))
-                    <form method="POST" action="{{ route('communities.destroy', $community) }}"
-                          onsubmit="return confirm('Delete this community and all its discussions?')">
-                        @csrf @method('DELETE')
-                        <button class="btn btn-danger">Delete</button>
-                    </form>
-                @endif
-            @else
-                <a href="{{ route('login') }}" class="btn">Log in to join</a>
-            @endauth
-        </div>
+        <span class="eyebrow">Member 3 · F14</span>
+        <h1>Communities</h1>
+        <p class="subtitle">Join your area group to share updates and plan search drives.</p>
     </div>
 
-    @if ($isMember)
-        <div class="card">
-            <h3>Start a discussion</h3>
-            <form method="POST" action="{{ route('discussions.store', $community) }}" class="form">
-                @csrf
-                <input type="text" name="title" value="{{ old('title') }}" placeholder="Title" required>
-                <textarea name="body" rows="3" placeholder="What do you want to share?" required>{{ old('body') }}</textarea>
-                <button class="btn">Post</button>
-            </form>
-        </div>
-    @endif
+    <div class="layout">
+        <div class="layout-main">
+            <section class="card">
+                <div class="card-head">
+                    <h2>{{ $community->name }}</h2>
+                    <span class="tag">Discussion</span>
+                </div>
+                <p class="muted" style="margin-top: 4px;">
+                    {{ $community->area }} · {{ number_format($community->members_count) }} members · created by {{ $community->creator->name }}
+                    · <a href="{{ route('drives.index', ['area' => $community->area]) }}">Search drives in {{ $community->area }}</a>
+                </p>
 
-    <h2>Discussions</h2>
-    @forelse ($discussions as $discussion)
-        <a href="{{ route('discussions.show', $discussion) }}" class="card card-link">
-            <h3>{{ $discussion->title }}</h3>
-            <p class="muted">{{ \Illuminate\Support\Str::limit($discussion->body, 140) }}</p>
-            <p class="meta">{{ $discussion->author->name }} · {{ $discussion->created_at->diffForHumans() }} · {{ $discussion->replies_count }} replies</p>
-        </a>
-    @empty
-        <p class="muted">No discussions yet.</p>
-    @endforelse
+                @if ($isMember)
+                    <form method="POST" action="{{ route('discussions.store', $community) }}" class="inline-form" aria-label="New post">
+                        @csrf
+                        <label class="grow">
+                            <span class="sr-only">Write a post</span>
+                            <input type="text" name="body" value="{{ old('body') }}" placeholder="Share an update with the group" required>
+                        </label>
+                        <button class="btn">Post</button>
+                    </form>
+                @else
+                    <div class="inline-form">
+                        @auth
+                            <form method="POST" action="{{ route('communities.join', $community) }}" class="inline">
+                                @csrf
+                                <button class="btn">Join to post</button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}" class="btn">Log in to post</a>
+                        @endauth
+                    </div>
+                @endif
+
+                @forelse ($discussions as $discussion)
+                    <article class="post">
+                        <div class="post-author">{{ $discussion->author->name }} <span class="post-time">· {{ $discussion->created_at->diffForHumans() }}</span></div>
+                        <p class="post-body">{{ $discussion->body }}</p>
+                        <a href="{{ route('discussions.show', $discussion) }}" class="strong-link">
+                            {{ $discussion->replies_count }} {{ \Illuminate\Support\Str::plural('reply', $discussion->replies_count) }}
+                        </a>
+                    </article>
+                @empty
+                    <p class="empty">No posts yet. Start the conversation.</p>
+                @endforelse
+
+                @if ($community->isCreator(auth()->user()))
+                    <div class="item">
+                        <form method="POST" action="{{ route('communities.destroy', $community) }}"
+                              onsubmit="return confirm('Delete this community and all its posts?')">
+                            @csrf @method('DELETE')
+                            <button class="btn btn-danger btn-small">Delete community</button>
+                        </form>
+                    </div>
+                @endif
+            </section>
+        </div>
+
+        <aside class="layout-side">
+            @include('communities._sidebar')
+        </aside>
+    </div>
 @endsection

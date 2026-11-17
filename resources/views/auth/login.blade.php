@@ -3,9 +3,13 @@
 @section('title', 'Log in')
 
 @section('content')
-    <div class="card narrow">
+    <div class="page-head" style="max-width: 520px; margin: 0 auto 22px;">
         <h1>Log in</h1>
-        <form method="POST" action="{{ route('login') }}" class="form">
+        <p class="subtitle">Welcome back to Shondhan.</p>
+    </div>
+
+    <section class="card card-narrow">
+        <form method="POST" action="{{ route('login') }}" class="form" style="margin-top: 0;">
             @csrf
             <label>Email
                 <input type="email" name="email" value="{{ old('email') }}" required autofocus>
@@ -16,6 +20,6 @@
             <label class="check"><input type="checkbox" name="remember"> Remember me</label>
             <button class="btn">Log in</button>
         </form>
-        <p class="muted">No account? <a href="{{ route('register') }}">Sign up</a></p>
-    </div>
+        <p class="muted" style="margin-top: 14px;">No account? <a href="{{ route('register') }}">Sign up</a></p>
+    </section>
 @endsection

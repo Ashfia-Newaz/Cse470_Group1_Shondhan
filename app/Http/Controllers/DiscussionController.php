@@ -13,10 +13,7 @@ class DiscussionController extends Controller
     {
         abort_unless($community->hasMember($request->user()), 403, 'Join the community to post.');
 
-        $data = $request->validate([
-            'title' => 'required|string|max:150',
-            'body' => 'required|string|max:5000',
-        ]);
+        $data = $request->validate(['body' => 'required|string|max:5000']);
 
         $discussion = $community->discussions()->create($data + ['user_id' => $request->user()->id]);
 
