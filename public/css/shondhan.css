@@ -1,0 +1,81 @@
+/* Shondhan — temporary base styles. Will be replaced to match the team design. */
+:root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #677085;
+    --border: #e3e6ec;
+    --primary: #0f6e5c;
+    --primary-dark: #0a5446;
+    --danger: #c0392b;
+    --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+a { color: var(--primary); text-decoration: none; }
+h1 { font-size: 1.7rem; margin: .3rem 0; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .8rem; }
+h3 { margin: .3rem 0; }
+
+.navbar { display: flex; align-items: center; gap: 1.5rem; padding: .8rem 2rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { font-weight: 700; font-size: 1.2rem; color: var(--text); }
+.nav-links { display: flex; gap: 1.2rem; flex: 1; }
+.nav-links a { color: var(--muted); }
+.nav-links a:hover { color: var(--text); }
+.nav-auth { display: flex; align-items: center; gap: .8rem; }
+
+.container { max-width: 1040px; margin: 0 auto; padding: 2rem 1.5rem; min-height: 70vh; }
+.footer { text-align: center; padding: 1.5rem; color: var(--muted); border-top: 1px solid var(--border); }
+
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.2rem; }
+.actions { display: flex; gap: .5rem; }
+
+.card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; margin-bottom: 1rem; color: var(--text); }
+.card-link:hover { border-color: var(--primary); }
+.card.narrow { max-width: 480px; margin: 1rem auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+.grid .card { margin-bottom: 0; }
+.reply { padding: .8rem 1.2rem; }
+
+.form { display: flex; flex-direction: column; gap: .8rem; }
+.form label { display: flex; flex-direction: column; gap: .3rem; font-weight: 500; }
+.form label.check { flex-direction: row; align-items: center; font-weight: 400; }
+input, select, textarea { font: inherit; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+textarea { resize: vertical; }
+.filters { display: flex; gap: .6rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.filters input { flex: 1; min-width: 200px; }
+.inline { display: inline; margin: 0; }
+
+.btn { display: inline-block; padding: .55rem 1rem; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); color: #fff; font: inherit; cursor: pointer; }
+.btn:hover { background: var(--primary-dark); }
+.btn-ghost { background: transparent; color: var(--primary); }
+.btn-ghost:hover { background: #e9f3f1; }
+.btn-danger { background: var(--danger); border-color: var(--danger); }
+.btn-small { padding: .3rem .7rem; font-size: .9rem; }
+
+.muted { color: var(--muted); }
+.meta { color: var(--muted); font-size: .88rem; margin: .3rem 0; }
+.body-text { white-space: pre-line; }
+.badge { display: inline-block; font-size: .78rem; padding: .15rem .55rem; border-radius: 999px; background: #e9f3f1; color: var(--primary); }
+.status { display: inline-block; font-size: .78rem; padding: .15rem .55rem; border-radius: 999px; }
+.status-planned { background: #eef0f4; color: #4a5266; }
+.status-ongoing { background: #fff3d6; color: #8a5a00; }
+.status-completed { background: #dcf3e6; color: #1b7a43; }
+
+.progress { height: 8px; background: #eef0f4; border-radius: 999px; overflow: hidden; margin: .5rem 0; }
+.progress span { display: block; height: 100%; background: var(--primary); }
+
+.table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.table th, .table td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--border); }
+.table th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips li { background: var(--surface); border: 1px solid var(--border); padding: .3rem .8rem; border-radius: 999px; }
+
+.alert { padding: .8rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+.alert ul { margin: 0; padding-left: 1.2rem; }
+.alert-success { background: #dcf3e6; color: #1b5e37; }
+.alert-error { background: #fbe3e0; color: #8e2a1f; }
+
+nav[role="navigation"] ul, .pagination { display: flex; list-style: none; gap: .5rem; padding: 0; margin-top: 1.5rem; }
