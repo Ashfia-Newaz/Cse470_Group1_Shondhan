@@ -1,11 +1,17 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\DiscussionController;
+use App\Http\Controllers\SearchDriveController;
+use App\Http\Controllers\SearchZoneController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+<<<<<<< HEAD
 use App\Http\Controllers\MissingCaseController;
 
 Route::resource('cases', MissingCaseController::class)
@@ -16,3 +22,44 @@ use App\Http\Controllers\CaseVerificationController;
 Route::get('/verify/cases', [CaseVerificationController::class, 'index'])->name('verify.index');
 Route::patch('/verify/cases/{case}/approve', [CaseVerificationController::class, 'approve'])->name('verify.approve');
 Route::patch('/verify/cases/{case}/reject', [CaseVerificationController::class, 'reject'])->name('verify.reject');
+=======
+// ---------- Login / Register (guests only) ----------
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+});
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// ---------- Member 3: Community module ----------
+// Anyone can browse; joining, posting and managing need login.
+Route::get('/communities', [CommunityController::class, 'index'])->name('communities.index');
+Route::get('/drives', [SearchDriveController::class, 'index'])->name('drives.index');
+
+Route::middleware('auth')->group(function () {
+    // F14: Area Communities and Discussions
+    Route::get('/communities/create', [CommunityController::class, 'create'])->name('communities.create');
+    Route::post('/communities', [CommunityController::class, 'store'])->name('communities.store');
+    Route::post('/communities/{community}/join', [CommunityController::class, 'join'])->name('communities.join');
+    Route::post('/communities/{community}/leave', [CommunityController::class, 'leave'])->name('communities.leave');
+    Route::delete('/communities/{community}', [CommunityController::class, 'destroy'])->name('communities.destroy');
+    Route::post('/communities/{community}/discussions', [DiscussionController::class, 'store'])->name('discussions.store');
+    Route::post('/discussions/{discussion}/replies', [DiscussionController::class, 'reply'])->name('discussions.reply');
+    Route::delete('/discussions/{discussion}', [DiscussionController::class, 'destroy'])->name('discussions.destroy');
+
+    // F15: Search Drive Management
+    Route::get('/drives/create', [SearchDriveController::class, 'create'])->name('drives.create');
+    Route::post('/drives', [SearchDriveController::class, 'store'])->name('drives.store');
+    Route::post('/drives/{drive}/volunteer', [SearchDriveController::class, 'volunteer'])->name('drives.volunteer');
+    Route::post('/drives/{drive}/withdraw', [SearchDriveController::class, 'withdraw'])->name('drives.withdraw');
+    Route::delete('/drives/{drive}', [SearchDriveController::class, 'destroy'])->name('drives.destroy');
+    Route::patch('/zones/{zone}/assign', [SearchZoneController::class, 'assign'])->name('zones.assign');
+    Route::patch('/zones/{zone}/toggle', [SearchZoneController::class, 'toggle'])->name('zones.toggle');
+});
+
+// Placed after /create routes so "create" is not read as an id
+Route::get('/communities/{community}', [CommunityController::class, 'show'])->name('communities.show');
+Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show');
+Route::get('/drives/{drive}', [SearchDriveController::class, 'show'])->name('drives.show');
+>>>>>>> 24a3b78425bbebf38148a368b423118038cde24b
