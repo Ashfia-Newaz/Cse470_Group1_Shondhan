@@ -18,9 +18,12 @@ class MissingCase extends Model
         'last_seen_at',
         'gd_number',
         'status',
+        'rejection_reason',
+        'verified_at',
     ];
 
     protected $casts = [
         'last_seen_at' => 'datetime',
+        'verified_at' => 'datetime',
     ];
 }

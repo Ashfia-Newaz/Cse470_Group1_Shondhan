@@ -9,7 +9,7 @@ class MissingCaseController extends Controller
 {
     public function index()
     {
-        $cases = MissingCase::latest()->get();
+        $cases = MissingCase::where('status', '!=', 'pending')->where('status', '!=', 'rejected')->latest()->get();
         return view('cases.index', compact('cases'));
     }
 
