@@ -8,7 +8,7 @@
 <body>
     <nav>
         <a href="/">Home</a>
-        <a href="#">Report Missing</a>
+        <a href="{{ route('cases.create') }}">Report Missing</a>
         <a href="#">Communities</a>
         <a href="#">Messages</a>
         <a href="#">Admin</a>
