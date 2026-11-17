@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
+use App\Http\Controllers\MissingCaseController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
 use Illuminate\Support\Facades\Route;
@@ -11,18 +13,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-<<<<<<< HEAD
-use App\Http\Controllers\MissingCaseController;
-
-Route::resource('cases', MissingCaseController::class)
-    ->only(['index', 'create', 'store', 'show']);
-
-use App\Http\Controllers\CaseVerificationController;
-
-Route::get('/verify/cases', [CaseVerificationController::class, 'index'])->name('verify.index');
-Route::patch('/verify/cases/{case}/approve', [CaseVerificationController::class, 'approve'])->name('verify.approve');
-Route::patch('/verify/cases/{case}/reject', [CaseVerificationController::class, 'reject'])->name('verify.reject');
-=======
 // ---------- Login / Register (guests only) ----------
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -31,6 +21,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// ---------- Member 1: Case Management ----------
+// F1: Missing Person Report Management
+Route::resource('cases', MissingCaseController::class)
+    ->only(['index', 'create', 'store', 'show']);
+
+// F2: Case Verification Workflow
+Route::get('/verify/cases', [CaseVerificationController::class, 'index'])->name('verify.index');
+Route::patch('/verify/cases/{case}/approve', [CaseVerificationController::class, 'approve'])->name('verify.approve');
+Route::patch('/verify/cases/{case}/reject', [CaseVerificationController::class, 'reject'])->name('verify.reject');
 
 // ---------- Member 3: Community module ----------
 // Anyone can browse; joining, posting and managing need login.
@@ -62,4 +62,3 @@ Route::middleware('auth')->group(function () {
 Route::get('/communities/{community}', [CommunityController::class, 'show'])->name('communities.show');
 Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show');
 Route::get('/drives/{drive}', [SearchDriveController::class, 'show'])->name('drives.show');
->>>>>>> 24a3b78425bbebf38148a368b423118038cde24b

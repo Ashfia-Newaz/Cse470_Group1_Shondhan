@@ -3,10 +3,6 @@
 @section('title', $case->full_name)
 
 @section('content')
-    @if (session('success'))
-        <p style="color: green;">{{ session('success') }}</p>
-    @endif
-
     <h1>{{ $case->full_name }}</h1>
     <p><strong>Status:</strong> {{ ucfirst($case->status) }}</p>
     <p><strong>Age:</strong> {{ $case->age }}</p>
