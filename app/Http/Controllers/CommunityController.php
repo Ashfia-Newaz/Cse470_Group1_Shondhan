@@ -4,24 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Models\Community;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 // F14: Area Communities and Discussions — community part
 class CommunityController extends Controller
 {
-    // List communities, filtered by area and search text
+    // Main page: "your communities" on the left, all area communities on the right
     public function index(Request $request)
     {
-        $communities = Community::query()
-            ->filter($request->query('area'), $request->query('q'))
-            ->withCount(['members', 'discussions'])
-            ->orderBy('name')
-            ->paginate(12)
-            ->withQueryString();
+        $user = $request->user();
 
-        return view('communities.index', [
-            'communities' => $communities,
-            'areas' => config('areas'),
+        $myCommunities = $user
+            ? Community::whereHas('members', fn ($q) => $q->where('user_id', $user->id))
+                ->withCount('members')->orderBy('name')->get()
+            : collect();
+
+        return view('communities.index', $this->sidebarData($request) + [
+            'myCommunities' => $myCommunities,
         ]);
     }
 
@@ -45,11 +45,12 @@ class CommunityController extends Controller
             ->with('success', 'Community created.');
     }
 
+    // One community's discussion feed, with the area list beside it
     public function show(Request $request, Community $community)
     {
         $community->load('creator')->loadCount('members');
 
-        return view('communities.show', [
+        return view('communities.show', $this->sidebarData($request) + [
             'community' => $community,
             'discussions' => $community->discussions()->with('author')->withCount('replies')->get(),
             'isMember' => $community->hasMember($request->user()),
@@ -82,5 +83,20 @@ class CommunityController extends Controller
         $community->delete(); // discussions and replies are removed by cascade
 
         return redirect()->route('communities.index')->with('success', 'Community deleted.');
+    }
+
+    // Data for the "Area communities" sidebar, searchable by name or area (?q=Mirpur)
+    private function sidebarData(Request $request): array
+    {
+        $user = $request->user();
+
+        return [
+            'allCommunities' => Community::query()
+                ->filter($request->query('area'), $request->query('q'))
+                ->withCount('members')
+                ->orderBy('name')
+                ->get(),
+            'joinedIds' => $user ? DB::table('community_members')->where('user_id', $user->id)->pluck('community_id')->all() : [],
+        ];
     }
 }

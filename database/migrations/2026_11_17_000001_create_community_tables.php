@@ -28,12 +28,11 @@ return new class extends Migration
             $table->unique(['community_id', 'user_id']); // a user can join only once
         });
 
-        // A discussion thread inside a community
+        // A discussion post (an update) inside a community
         Schema::create('discussions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('community_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('title');
             $table->text('body');
             $table->timestamps();
         });

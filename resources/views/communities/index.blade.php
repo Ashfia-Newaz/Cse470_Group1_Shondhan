@@ -4,38 +4,39 @@
 
 @section('content')
     <div class="page-head">
-        <div>
-            <h1>Area Communities</h1>
-            <p class="muted">Join your area's community to share updates and organise help.</p>
+        <span class="eyebrow">Member 3 · F14</span>
+        <h1>Communities</h1>
+        <p class="subtitle">Join your area group to share updates and plan search drives.</p>
+    </div>
+
+    <div class="layout">
+        <div class="layout-main">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Your communities</h2>
+                    <span class="tag">{{ $myCommunities->count() }} joined</span>
+                </div>
+
+                @auth
+                    @forelse ($myCommunities as $c)
+                        <div class="item item-row">
+                            <div>
+                                <a href="{{ route('communities.show', $c) }}" class="item-title">{{ $c->name }}</a>
+                                <div class="muted">{{ $c->area }} · {{ number_format($c->members_count) }} members</div>
+                            </div>
+                            <a href="{{ route('communities.show', $c) }}" class="btn btn-outline">Open discussion</a>
+                        </div>
+                    @empty
+                        <p class="empty">You haven't joined a community yet. Pick your area from the list.</p>
+                    @endforelse
+                @else
+                    <p class="empty"><a href="{{ route('login') }}">Log in</a> to see the communities you joined.</p>
+                @endauth
+            </section>
         </div>
-        @auth
-            <a href="{{ route('communities.create') }}" class="btn">+ New community</a>
-        @endauth
+
+        <aside class="layout-side">
+            @include('communities._sidebar')
+        </aside>
     </div>
-
-    <form method="GET" class="filters">
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search communities">
-        <select name="area">
-            <option value="">All areas</option>
-            @foreach ($areas as $area)
-                <option value="{{ $area }}" @selected(request('area') === $area)>{{ $area }}</option>
-            @endforeach
-        </select>
-        <button class="btn btn-ghost">Filter</button>
-    </form>
-
-    <div class="grid">
-        @forelse ($communities as $community)
-            <a href="{{ route('communities.show', $community) }}" class="card card-link">
-                <span class="badge">{{ $community->area }}</span>
-                <h3>{{ $community->name }}</h3>
-                <p class="muted">{{ \Illuminate\Support\Str::limit($community->description, 90) }}</p>
-                <p class="meta">{{ $community->members_count }} members · {{ $community->discussions_count }} discussions</p>
-            </a>
-        @empty
-            <p class="muted">No communities found.</p>
-        @endforelse
-    </div>
-
-    {{ $communities->links('pagination::simple-default') }}
 @endsection

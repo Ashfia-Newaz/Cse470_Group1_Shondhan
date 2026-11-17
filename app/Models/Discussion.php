@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // F14: a discussion thread inside a community
 class Discussion extends Model
 {
-    protected $fillable = ['community_id', 'user_id', 'title', 'body'];
+    protected $fillable = ['community_id', 'user_id', 'body'];
 
     public function community(): BelongsTo
     {

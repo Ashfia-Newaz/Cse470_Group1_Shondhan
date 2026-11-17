@@ -19,28 +19,40 @@ class CommunityDemoSeeder extends Seeder
         $sadia = User::firstOrCreate(['email' => 'sadia@shondhan.test'], ['name' => 'Sadia Akter', 'password' => 'password']);
 
         // ---- F14: communities and discussions ----
-        $mirpur = Community::firstOrCreate(['name' => 'Mirpur Neighbours'], [
+        $mirpur = Community::firstOrCreate(['name' => 'Mirpur Shondhan Group'], [
             'area' => 'Mirpur',
             'description' => 'Residents of Mirpur helping each other find missing people and share safety updates.',
             'created_by' => $dola->id,
         ]);
         $mirpur->members()->syncWithoutDetaching([$dola->id, $rahim->id, $sadia->id]);
 
-        $uttara = Community::firstOrCreate(['name' => 'Uttara Watch'], [
-            'area' => 'Uttara',
-            'description' => 'Community watch group for Uttara sectors 1 to 14.',
-            'created_by' => $rahim->id,
-        ]);
-        $uttara->members()->syncWithoutDetaching([$rahim->id]);
+        $others = [
+            ['Dhanmondi Helpers', 'Dhanmondi', $sadia],
+            ['Uttara Volunteers', 'Uttara', $rahim],
+            ['Mohammadpur Watch', 'Mohammadpur', $rahim],
+        ];
+        foreach ($others as [$name, $area, $creator]) {
+            $c = Community::firstOrCreate(['name' => $name], [
+                'area' => $area,
+                'description' => "Community group for people living in {$area}.",
+                'created_by' => $creator->id,
+            ]);
+            $c->members()->syncWithoutDetaching([$creator->id]);
+        }
+        Community::where('name', 'Dhanmondi Helpers')->first()->members()->syncWithoutDetaching([$dola->id]);
 
         if ($mirpur->discussions()->doesntExist()) {
             $d = $mirpur->discussions()->create([
                 'user_id' => $rahim->id,
-                'title' => 'Volunteers needed near Mirpur 10 this Friday',
-                'body' => 'A search drive is planned after Jummah. Please reply if you can join.',
+                'body' => 'Search drive this Friday after Asr near Mirpur 10. Who can cover Kazipara?',
             ]);
-            $d->replies()->create(['user_id' => $sadia->id, 'body' => 'I can join with two friends.']);
+            $d->replies()->create(['user_id' => $sadia->id, 'body' => 'I can cover Kazipara with two friends.']);
             $d->replies()->create(['user_id' => $dola->id, 'body' => 'I created the drive page, please volunteer there.']);
+
+            $mirpur->discussions()->create([
+                'user_id' => $sadia->id,
+                'body' => 'Please share the case of Rafi. Someone saw a boy matching his description near the metro this morning.',
+            ]);
         }
 
         // ---- F15: a search drive with zones ----
