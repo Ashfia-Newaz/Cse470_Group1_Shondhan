@@ -6,6 +6,7 @@ use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\MissingCaseController;
+use App\Http\Controllers\FoundPersonController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
 use App\Http\Controllers\SightingController;
@@ -87,3 +88,15 @@ Route::middleware('auth')->group(function () {
 });
 Route::get('/sightings/{sighting}', [SightingController::class, 'show'])->name('sightings.show');
 require __DIR__.'/member4.php';
+
+
+// F7: Found Person Posts (anyone can browse; posting needs login)
+Route::get('/found-persons', [FoundPersonController::class, 'index'])->name('found-persons.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/found-persons/create', [FoundPersonController::class, 'create'])->name('found-persons.create');
+    Route::post('/found-persons', [FoundPersonController::class, 'store'])->name('found-persons.store');
+    Route::get('/found-persons/{foundPerson}/edit', [FoundPersonController::class, 'edit'])->name('found-persons.edit');
+    Route::put('/found-persons/{foundPerson}', [FoundPersonController::class, 'update'])->name('found-persons.update');
+    Route::delete('/found-persons/{foundPerson}', [FoundPersonController::class, 'destroy'])->name('found-persons.destroy');
+});
+Route::get('/found-persons/{foundPerson}', [FoundPersonController::class, 'show'])->name('found-persons.show');
