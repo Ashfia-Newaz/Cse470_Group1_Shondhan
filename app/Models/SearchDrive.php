@@ -14,12 +14,17 @@ class SearchDrive extends Model
     public const STATUSES = ['planned', 'ongoing', 'completed'];
 
     protected $fillable = [
-        'title', 'area', 'description', 'drive_date', 'meeting_point', 'status', 'organizer_id',
+        'title', 'area_id', 'description', 'drive_date', 'meeting_point', 'status', 'organizer_id',
     ];
 
     protected function casts(): array
     {
         return ['drive_date' => 'date'];
+    }
+
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
     }
 
     public function organizer(): BelongsTo
@@ -77,7 +82,7 @@ class SearchDrive extends Model
     public function scopeFilter(Builder $query, ?string $area, ?string $status): Builder
     {
         return $query
-            ->when($area, fn ($q) => $q->where('area', $area))
+            ->when($area, fn ($q) => $q->where('area_id', $area))
             ->when($status, fn ($q) => $q->where('status', $status));
     }
 }
