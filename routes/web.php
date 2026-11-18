@@ -35,10 +35,12 @@ Route::resource('cases', MissingCaseController::class)
 Route::patch('/cases/{case}/status', [CaseStatusController::class, 'update'])
     ->middleware('auth')->name('cases.status');
 
-// F2: Case Verification Workflow
-Route::get('/verify/cases', [CaseVerificationController::class, 'index'])->name('verify.index');
-Route::patch('/verify/cases/{case}/approve', [CaseVerificationController::class, 'approve'])->name('verify.approve');
-Route::patch('/verify/cases/{case}/reject', [CaseVerificationController::class, 'reject'])->name('verify.reject');
+// F2: Case Verification Workflow (officials and admins only)
+Route::middleware(['auth', 'role:official,admin'])->group(function () {
+    Route::get('/verify/cases', [CaseVerificationController::class, 'index'])->name('verify.index');
+    Route::patch('/verify/cases/{case}/approve', [CaseVerificationController::class, 'approve'])->name('verify.approve');
+    Route::patch('/verify/cases/{case}/reject', [CaseVerificationController::class, 'reject'])->name('verify.reject');
+});
 
 // ---------- Member 3: Community module ----------
 // Anyone can browse; joining, posting and managing need login.

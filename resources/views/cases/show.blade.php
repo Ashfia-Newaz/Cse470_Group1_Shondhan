@@ -9,13 +9,13 @@
     <p><strong>Gender:</strong> {{ ucfirst($case->gender) }}</p>
     <p><strong>Description:</strong> {{ $case->description ?? 'Not given' }}</p>
     <p><strong>Identifying marks:</strong> {{ $case->identifying_marks ?? 'Not given' }}</p>
-    <p><strong>Last seen area:</strong> {{ $case->last_seen_area }}</p>
+    <p><strong>Last seen area:</strong> {{ $case->area->area_name ?? 'Unknown' }}</p>
     <p><strong>Exact location:</strong> {{ $case->last_seen_location ?? 'Not given' }}</p>
     <p><strong>Last seen at:</strong> {{ $case->last_seen_at->format('d M Y, h:i A') }}</p>
     <p><strong>GD number:</strong> {{ $case->gd_number ?? 'Not filed' }}</p>
 
     {{-- F3: buttons for the reporter to move the case forward --}}
-    @if ($case->isReporter(auth()->user()) && count($case->ownerNextStatuses()) > 0)
+    @if ($case->canBeUpdatedBy(auth()->user()) && count($case->ownerNextStatuses()) > 0)
         <h2>Update case status</h2>
         @foreach ($case->ownerNextStatuses() as $next)
             <form method="POST" action="{{ route('cases.status', $case) }}" style="display: inline;">

@@ -40,7 +40,12 @@
 
         <p>
             <label>Last seen area / thana</label><br>
-            <input type="text" name="last_seen_area" value="{{ old('last_seen_area') }}" required>
+            <select name="area_id" required>
+                <option value="">Choose an area</option>
+                @foreach ($areas as $area)
+                    <option value="{{ $area->id }}" @selected(old('area_id') == $area->id)>{{ $area->area_name }}</option>
+                @endforeach
+            </select>
         </p>
 
         <p>
