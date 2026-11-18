@@ -8,6 +8,7 @@ use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\MissingCaseController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
+use App\Http\Controllers\SightingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -70,3 +71,13 @@ Route::middleware('auth')->group(function () {
 Route::get('/communities/{community}', [CommunityController::class, 'show'])->name('communities.show');
 Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show');
 Route::get('/drives/{drive}', [SearchDriveController::class, 'show'])->name('drives.show');
+
+// ---------- Member 2: Sightings and Matching ----------
+// F6: Sighting Reports (anyone can browse; reporting needs login)
+Route::get('/sightings', [SightingController::class, 'index'])->name('sightings.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/sightings/create', [SightingController::class, 'create'])->name('sightings.create');
+    Route::post('/sightings', [SightingController::class, 'store'])->name('sightings.store');
+    Route::delete('/sightings/{sighting}', [SightingController::class, 'destroy'])->name('sightings.destroy');
+});
+Route::get('/sightings/{sighting}', [SightingController::class, 'show'])->name('sightings.show');
