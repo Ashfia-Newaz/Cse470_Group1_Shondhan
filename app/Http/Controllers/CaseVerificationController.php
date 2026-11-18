@@ -9,7 +9,7 @@ class CaseVerificationController extends Controller
 {
     public function index()
     {
-        $cases = MissingCase::where('status', 'pending')->oldest()->get();
+        $cases = MissingCase::where('status', 'pending')->with('area')->oldest()->get();
         return view('verify.index', compact('cases'));
     }
 

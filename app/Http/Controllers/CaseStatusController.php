@@ -11,8 +11,8 @@ class CaseStatusController extends Controller
     // The reporter moves their case forward (sighting, found or closed)
     public function update(Request $request, MissingCase $case)
     {
-        // For now only the reporter can do this. Officials and admins come with S2 roles.
-        abort_unless($case->isReporter($request->user()), 403);
+        // Reporter, officials and admins can do this
+        abort_unless($case->canBeUpdatedBy($request->user()), 403);
 
         $data = $request->validate([
             'status' => 'required|in:'.implode(',', MissingCase::OWNER_STATUSES),
