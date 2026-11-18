@@ -16,7 +16,7 @@ class MissingCase extends Model
         'description',
         'identifying_marks',
         'photo',
-        'last_seen_area',
+        'area_id',
         'last_seen_location',
         'last_seen_at',
         'gd_number',
@@ -49,6 +49,11 @@ class MissingCase extends Model
         return $this->belongsTo(User::class, 'reporter_id');
     }
 
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
+    }
+
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
@@ -62,6 +67,13 @@ class MissingCase extends Model
     public function isReporter(?User $user): bool
     {
         return $user !== null && $user->id === $this->reporter_id;
+    }
+
+    // F3: reporter, officials and admins can move a case forward
+    public function canBeUpdatedBy(?User $user): bool
+    {
+        return $user !== null
+            && ($this->isReporter($user) || $user->isOfficial() || $user->isAdmin());
     }
 
     public function canMoveTo(string $newStatus): bool
