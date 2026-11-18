@@ -36,7 +36,7 @@
             <section class="card">
                 <h2 class="side-title">Details</h2>
                 <div class="facts">
-                    <span><strong>Seen at:</strong> {{ $sighting->seen_at->format('d M Y, h:i A') }}</span>
+                    <span><strong>Seen at:</strong> {{ $sighting->sighting_time->format('d M Y, h:i A') }}</span>
                     <span><strong>Area:</strong> {{ $sighting->area->area_name ?? 'Not given' }}</span>
                     <span><strong>Place:</strong> {{ $sighting->location_text ?? 'Pinned on map' }}</span>
                 </div>
@@ -49,10 +49,14 @@
                     <span>Last seen in {{ $sighting->missingCase->last_seen_area }}</span>
                 </div>
                 <a href="{{ route('cases.show', $sighting->missingCase) }}" class="btn btn-outline btn-block" style="margin-top: 14px;">View case</a>
-                <a href="{{ route('sightings.index', ['case' => $sighting->missing_case_id]) }}" style="display: block; margin-top: 10px;">All sightings for this case</a>
+                <a href="{{ route('sightings.index', ['case' => $sighting->case_id]) }}" style="display: block; margin-top: 10px;">All sightings for this case</a>
             </section>
 
-            @if (auth()->id() === $sighting->user_id)
+            @if ($sighting->canBeEditedBy(auth()->user()))
+                <a href="{{ route('sightings.edit', $sighting) }}" class="btn btn-outline btn-block">Edit sighting</a>
+            @endif
+
+            @if (auth()->id() === $sighting->reporter_id)
                 <form method="POST" action="{{ route('sightings.destroy', $sighting) }}"
                       onsubmit="return confirm('Delete this sighting?')">
                     @csrf @method('DELETE')

@@ -26,10 +26,10 @@ class SightingTest extends TestCase
     private function validData(MissingCase $case, array $overrides = []): array
     {
         return array_merge([
-            'missing_case_id' => $case->id,
+            'case_id' => $case->id,
             'latitude' => 23.8069, 'longitude' => 90.3687,
             'location_text' => 'Mirpur 10 roundabout',
-            'seen_at' => now()->subHour()->format('Y-m-d H:i'),
+            'sighting_time' => now()->subHour()->format('Y-m-d H:i'),
             'description' => 'Boy in a blue shirt near the bus stand.',
         ], $overrides);
     }
@@ -51,8 +51,8 @@ class SightingTest extends TestCase
         ]))->assertRedirect();
 
         $sighting = Sighting::first();
-        $this->assertSame($case->id, $sighting->missing_case_id);
-        $this->assertSame($user->id, $sighting->user_id);
+        $this->assertSame($case->id, $sighting->case_id);
+        $this->assertSame($user->id, $sighting->reporter_id);
         $this->assertSame('pending', $sighting->status);
         Storage::disk('public')->assertExists($sighting->photo);
     }
@@ -71,8 +71,8 @@ class SightingTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post('/sightings', $this->validData($this->makeCase(), ['seen_at' => now()->addDay()->format('Y-m-d H:i')]))
-            ->assertSessionHasErrors('seen_at');
+            ->post('/sightings', $this->validData($this->makeCase(), ['sighting_time' => now()->addDay()->format('Y-m-d H:i')]))
+            ->assertSessionHasErrors('sighting_time');
     }
 
     public function test_cannot_report_sighting_for_pending_or_closed_case(): void
@@ -82,7 +82,7 @@ class SightingTest extends TestCase
         foreach (['pending', 'rejected', 'closed'] as $status) {
             $this->actingAs($user)
                 ->post('/sightings', $this->validData($this->makeCase($status)))
-                ->assertSessionHasErrors('missing_case_id');
+                ->assertSessionHasErrors('case_id');
         }
         $this->assertSame(0, Sighting::count());
     }
@@ -91,7 +91,7 @@ class SightingTest extends TestCase
     {
         $user = User::factory()->create();
         $case = $this->makeCase();
-        $sighting = Sighting::create($this->validData($case, ['user_id' => $user->id, 'seen_at' => now()->subHour()]));
+        $sighting = Sighting::create($this->validData($case, ['reporter_id' => $user->id, 'sighting_time' => now()->subHour()]));
 
         $this->get('/sightings')->assertOk()->assertSee('Rafi Ahmed');
         $this->get('/sightings?case=' . $case->id)->assertOk();
@@ -103,10 +103,35 @@ class SightingTest extends TestCase
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
-        $sighting = Sighting::create($this->validData($this->makeCase(), ['user_id' => $owner->id, 'seen_at' => now()->subHour()]));
+        $sighting = Sighting::create($this->validData($this->makeCase(), ['reporter_id' => $owner->id, 'sighting_time' => now()->subHour()]));
 
         $this->actingAs($other)->delete('/sightings/' . $sighting->id)->assertForbidden();
         $this->actingAs($owner)->delete('/sightings/' . $sighting->id)->assertRedirect();
         $this->assertSame(0, Sighting::count());
+    }
+
+    public function test_reporter_can_edit_pending_sighting_but_others_cannot(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $case = $this->makeCase();
+        $sighting = Sighting::create($this->validData($case, ['reporter_id' => $owner->id, 'sighting_time' => now()->subHour()]));
+
+        $changes = $this->validData($case, ['description' => 'Updated: he was wearing a red cap.']);
+
+        $this->actingAs($other)->put('/sightings/' . $sighting->id, $changes)->assertForbidden();
+        $this->actingAs($owner)->get('/sightings/' . $sighting->id . '/edit')->assertOk();
+        $this->actingAs($owner)->put('/sightings/' . $sighting->id, $changes)->assertRedirect();
+        $this->assertSame('Updated: he was wearing a red cap.', $sighting->fresh()->description);
+    }
+
+    public function test_confirmed_sighting_cannot_be_edited(): void
+    {
+        $owner = User::factory()->create();
+        $sighting = Sighting::create($this->validData($this->makeCase(), [
+            'reporter_id' => $owner->id, 'sighting_time' => now()->subHour(), 'status' => 'confirmed',
+        ]));
+
+        $this->actingAs($owner)->get('/sightings/' . $sighting->id . '/edit')->assertForbidden();
     }
 }

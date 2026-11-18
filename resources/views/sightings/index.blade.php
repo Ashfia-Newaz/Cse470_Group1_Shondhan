@@ -35,7 +35,7 @@
                                     Sighting of {{ $sighting->missingCase->full_name }}
                                 </a>
                                 <div class="muted">
-                                    Seen {{ $sighting->seen_at->format('d M Y, h:i A') }}
+                                    Seen {{ $sighting->sighting_time->format('d M Y, h:i A') }}
                                     @if ($sighting->location_text) · {{ \Illuminate\Support\Str::limit($sighting->location_text, 60) }} @endif
                                 </div>
                                 <p>{{ \Illuminate\Support\Str::limit($sighting->description, 140) }}</p>

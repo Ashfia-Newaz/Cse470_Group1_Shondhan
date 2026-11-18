@@ -15,8 +15,8 @@
     </div>
 </div>
 
-<input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
-<input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
+<input type="hidden" name="latitude" id="latitude" value="{{ $lat ?? old('latitude') }}">
+<input type="hidden" name="longitude" id="longitude" value="{{ $lng ?? old('longitude') }}">
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const placeInput = document.getElementById('location_text');
     const hasOld = latInput.value && lngInput.value;
 
-    // Start at the old pin (after a validation error) or at Dhaka
+    // Start at the saved pin (editing / after a validation error) or at Dhaka
     const start = hasOld ? [parseFloat(latInput.value), parseFloat(lngInput.value)] : [23.8103, 90.4125];
     const map = L.map('pickerMap').setView(start, hasOld ? 16 : 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

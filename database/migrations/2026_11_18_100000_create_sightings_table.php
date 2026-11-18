@@ -4,31 +4,28 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// F6 – Sighting Reports
-// Run AFTER Member 1's missing_cases migration and Member 3's areas migration.
+// F6: Sighting Reports. Column names follow the class diagram (Sighting class).
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('sightings', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('missing_case_id')->constrained('missing_cases')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();   // reporter
-            $table->foreignId('area_id')->nullable()->constrained('areas')->nullOnDelete();
+            $table->id();                                                                   // sighting_id
+            $table->foreignId('case_id')->constrained('missing_cases')->cascadeOnDelete();  // case_id
+            $table->foreignId('reporter_id')->constrained('users')->cascadeOnDelete();      // reporter_id
+            $table->text('description');                                                    // description
+            $table->string('photo')->nullable();                                            // photo
+            $table->decimal('latitude', 10, 7);                                             // latitude
+            $table->decimal('longitude', 10, 7);                                            // longitude
+            $table->dateTime('sighting_time');                                              // sighting_time
 
-            $table->string('photo')->nullable();                 // path on the public disk
-            $table->decimal('latitude', 10, 7);                  // map pin (Leaflet)
-            $table->decimal('longitude', 10, 7);
-            $table->string('location_text')->nullable();         // from Nominatim or typed by user
-            $table->dateTime('seen_at');
-            $table->text('description');
-
-            // Used by F9 (Match Review) and F10 (Helper Points) later
-            $table->enum('status', ['pending', 'confirmed', 'rejected'])->default('pending');
+            // Extra columns (not in the diagram yet):
+            $table->foreignId('area_id')->nullable()->constrained('areas')->nullOnDelete(); // for area filter and F8
+            $table->string('location_text')->nullable();                                   // place name from the map pin
+            $table->enum('status', ['pending', 'confirmed', 'rejected'])->default('pending'); // set by F9 Match Review
 
             $table->timestamps();
-
-            $table->index(['missing_case_id', 'seen_at']);
+            $table->index(['case_id', 'sighting_time']);
         });
     }
 
