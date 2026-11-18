@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Community;
+use App\Models\Area;
 use App\Models\User;
+use Database\Seeders\AreaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,10 +14,21 @@ class CommunityTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(AreaSeeder::class);
+    }
+
+    private function areaId(string $name): int
+    {
+        return Area::where('area_name', $name)->value('id');
+    }
+
     private function makeCommunity(User $creator, array $extra = []): Community
     {
         $community = Community::create($extra + [
-            'name' => 'Mirpur Neighbours', 'area' => 'Mirpur', 'created_by' => $creator->id,
+            'name' => 'Mirpur Neighbours', 'area_id' => $this->areaId('Mirpur'), 'created_by' => $creator->id,
         ]);
         $community->members()->attach($creator->id);
 
@@ -24,7 +37,7 @@ class CommunityTest extends TestCase
 
     public function test_guest_cannot_create_a_community(): void
     {
-        $this->post('/communities', ['name' => 'X', 'area' => 'Mirpur'])->assertRedirect('/login');
+        $this->post('/communities', ['name' => 'X', 'area_id' => $this->areaId('Mirpur')])->assertRedirect('/login');
     }
 
     public function test_user_creates_community_and_joins_automatically(): void
@@ -32,7 +45,7 @@ class CommunityTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post('/communities', ['name' => 'Mirpur Neighbours', 'area' => 'Mirpur'])
+            ->post('/communities', ['name' => 'Mirpur Neighbours', 'area_id' => $this->areaId('Mirpur')])
             ->assertRedirect();
 
         $community = Community::first();
@@ -44,17 +57,17 @@ class CommunityTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post('/communities', ['name' => 'Nowhere', 'area' => 'Atlantis'])
-            ->assertSessionHasErrors('area');
+            ->post('/communities', ['name' => 'Nowhere', 'area_id' => 99999])
+            ->assertSessionHasErrors('area_id');
     }
 
     public function test_list_can_be_filtered_by_area(): void
     {
         $user = User::factory()->create();
         $this->makeCommunity($user);
-        $this->makeCommunity($user, ['name' => 'Uttara Watch', 'area' => 'Uttara']);
+        $this->makeCommunity($user, ['name' => 'Uttara Watch', 'area_id' => $this->areaId('Uttara')]);
 
-        $this->get('/communities?area=Uttara')
+        $this->get('/communities?area='.$this->areaId('Uttara'))
             ->assertSee('Uttara Watch')
             ->assertDontSee('Mirpur Neighbours');
     }

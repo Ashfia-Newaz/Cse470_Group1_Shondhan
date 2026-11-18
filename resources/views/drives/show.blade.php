@@ -8,7 +8,7 @@
         <h1>{{ $drive->title }}</h1>
         <div class="badges">
             <span class="badge badge-{{ $drive->status }}">{{ ucfirst($drive->status) }}</span>
-            <span class="badge">{{ $drive->area }}</span>
+            <span class="badge">{{ $drive->area->area_name }}</span>
         </div>
     </div>
 

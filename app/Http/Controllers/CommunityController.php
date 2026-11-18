@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Area;
 use App\Models\Community;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 // F14: Area Communities and Discussions — community part
 class CommunityController extends Controller
@@ -17,7 +17,7 @@ class CommunityController extends Controller
 
         $myCommunities = $user
             ? Community::whereHas('members', fn ($q) => $q->where('user_id', $user->id))
-                ->withCount('members')->orderBy('name')->get()
+                ->with('area')->withCount('members')->orderBy('name')->get()
             : collect();
 
         return view('communities.index', $this->sidebarData($request) + [
@@ -27,14 +27,14 @@ class CommunityController extends Controller
 
     public function create()
     {
-        return view('communities.create', ['areas' => config('areas')]);
+        return view('communities.create', ['areas' => Area::all()]);
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
             'name' => 'required|string|max:100|unique:communities,name',
-            'area' => ['required', Rule::in(config('areas'))],
+            'area_id' => 'required|exists:areas,id',
             'description' => 'nullable|string|max:1000',
         ]);
 
@@ -48,7 +48,7 @@ class CommunityController extends Controller
     // One community's discussion feed, with the area list beside it
     public function show(Request $request, Community $community)
     {
-        $community->load('creator')->loadCount('members');
+        $community->load('creator', 'area')->loadCount('members');
 
         return view('communities.show', $this->sidebarData($request) + [
             'community' => $community,
@@ -93,6 +93,7 @@ class CommunityController extends Controller
         return [
             'allCommunities' => Community::query()
                 ->filter($request->query('area'), $request->query('q'))
+                ->with('area')
                 ->withCount('members')
                 ->orderBy('name')
                 ->get(),
