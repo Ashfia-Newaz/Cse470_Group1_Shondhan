@@ -13,16 +13,14 @@ class CaseVerificationController extends Controller
         return view('verify.index', compact('cases'));
     }
 
-    public function approve(MissingCase $case)
+    public function approve(Request $request, MissingCase $case)
     {
         if ($case->status !== 'pending') {
             return back()->with('error', 'Only pending cases can be approved.');
         }
 
-        $case->update([
-            'status' => 'active',
-            'verified_at' => now(),
-        ]);
+        // F3: approveCase() also saves the change in the timeline
+        $case->approveCase($request->user()?->id);
 
         return back()->with('success', "Case of {$case->full_name} approved.");
     }
@@ -37,11 +35,7 @@ class CaseVerificationController extends Controller
             'rejection_reason' => 'required|string|max:500',
         ]);
 
-        $case->update([
-            'status' => 'rejected',
-            'rejection_reason' => $request->rejection_reason,
-            'verified_at' => now(),
-        ]);
+        $case->rejectCase($request->user()?->id, $request->rejection_reason);
 
         return back()->with('success', "Case of {$case->full_name} rejected.");
     }

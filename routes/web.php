@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CaseStatusController;
 use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
@@ -24,8 +25,15 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 // ---------- Member 1: Case Management ----------
 // F1: Missing Person Report Management
+// Reporting a case needs login so we know who the reporter is
 Route::resource('cases', MissingCaseController::class)
-    ->only(['index', 'create', 'store', 'show']);
+    ->only(['create', 'store'])->middleware('auth');
+Route::resource('cases', MissingCaseController::class)
+    ->only(['index', 'show']);
+
+// F3: Case Lifecycle Tracking (reporter moves the case forward)
+Route::patch('/cases/{case}/status', [CaseStatusController::class, 'update'])
+    ->middleware('auth')->name('cases.status');
 
 // F2: Case Verification Workflow
 Route::get('/verify/cases', [CaseVerificationController::class, 'index'])->name('verify.index');

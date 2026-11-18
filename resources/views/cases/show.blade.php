@@ -14,5 +14,34 @@
     <p><strong>Last seen at:</strong> {{ $case->last_seen_at->format('d M Y, h:i A') }}</p>
     <p><strong>GD number:</strong> {{ $case->gd_number ?? 'Not filed' }}</p>
 
+    {{-- F3: buttons for the reporter to move the case forward --}}
+    @if ($case->isReporter(auth()->user()) && count($case->ownerNextStatuses()) > 0)
+        <h2>Update case status</h2>
+        @foreach ($case->ownerNextStatuses() as $next)
+            <form method="POST" action="{{ route('cases.status', $case) }}" style="display: inline;">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="{{ $next }}">
+                <button type="submit">Mark as {{ $next }}</button>
+            </form>
+        @endforeach
+    @endif
+
+    {{-- F3: case timeline --}}
+    <h2>Case timeline</h2>
+    @forelse ($case->statusHistories as $step)
+        <p>
+            {{ $step->changed_at->format('d M Y, h:i A') }}:
+            @if ($step->previous_status)
+                {{ ucfirst($step->previous_status) }} → {{ ucfirst($step->new_status) }}
+            @else
+                Reported as {{ ucfirst($step->new_status) }}
+            @endif
+            by {{ $step->changer->name ?? 'Unknown' }}
+        </p>
+    @empty
+        <p>No status changes yet.</p>
+    @endforelse
+
     <a href="{{ route('cases.index') }}">← Back to all cases</a>
 @endsection
