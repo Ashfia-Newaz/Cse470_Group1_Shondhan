@@ -17,8 +17,8 @@
                     <span class="tag">Discussion</span>
                 </div>
                 <p class="muted" style="margin-top: 4px;">
-                    {{ $community->area }} · {{ number_format($community->members_count) }} members · created by {{ $community->creator->name }}
-                    · <a href="{{ route('drives.index', ['area' => $community->area]) }}">Search drives in {{ $community->area }}</a>
+                    {{ $community->area->area_name }} · {{ number_format($community->members_count) }} members · created by {{ $community->creator->name }}
+                    · <a href="{{ route('drives.index', ['area' => $community->area_id]) }}">Search drives in {{ $community->area->area_name }}</a>
                 </p>
 
                 @if ($isMember)

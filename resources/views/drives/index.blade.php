@@ -24,7 +24,7 @@
                             <div class="stack">
                                 <div class="badges">
                                     <span class="badge badge-{{ $drive->status }}">{{ ucfirst($drive->status) }}</span>
-                                    <span class="badge">{{ $drive->area }}</span>
+                                    <span class="badge">{{ $drive->area->area_name }}</span>
                                 </div>
                                 <a href="{{ route('drives.show', $drive) }}" class="item-title">{{ $drive->title }}</a>
                                 <div class="muted">{{ $drive->drive_date->format('D, d M Y') }} · {{ $drive->volunteers_count }} volunteers · by {{ $drive->organizer->name }}</div>
@@ -60,7 +60,7 @@
                         <select name="area">
                             <option value="">All areas</option>
                             @foreach ($areas as $area)
-                                <option value="{{ $area }}" @selected(request('area') === $area)>{{ $area }}</option>
+                                <option value="{{ $area->id }}" @selected(request('area') == $area->id)>{{ $area->area_name }}</option>
                             @endforeach
                         </select>
                     </label>

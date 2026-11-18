@@ -11,7 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // F14: an area-based community that users can join and discuss in
 class Community extends Model
 {
-    protected $fillable = ['name', 'area', 'description', 'created_by'];
+    protected $fillable = ['name', 'area_id', 'description', 'created_by'];
+
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
+    }
 
     public function creator(): BelongsTo
     {
@@ -38,14 +43,14 @@ class Community extends Model
         return $user !== null && (int) $this->created_by === $user->id;
     }
 
-    // Filters used on the communities list page: ?area=Mirpur&q=help
+    // Filters used on the communities list page: ?area=<area id>&q=Mirpur
     public function scopeFilter(Builder $query, ?string $area, ?string $search): Builder
     {
         return $query
-            ->when($area, fn ($q) => $q->where('area', $area))
+            ->when($area, fn ($q) => $q->where('area_id', $area))
             ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('area', 'like', "%{$search}%");
+                  ->orWhereHas('area', fn ($a) => $a->where('area_name', 'like', "%{$search}%"));
             }));
     }
 }
