@@ -13,12 +13,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/verification', [OfficialVerificationController::class, 'create'])->name('verification.create');
     Route::post('/verification', [OfficialVerificationController::class, 'store'])->name('verification.store');
 
-    // F16 admin side (controller checks role = admin)
-    Route::get('/admin/verifications', [OfficialVerificationController::class, 'adminIndex'])->name('verification.admin');
-    Route::get('/admin/verifications/{verification}/proof', [OfficialVerificationController::class, 'proof'])->name('verification.proof');
-    Route::patch('/admin/verifications/{verification}/approve', [OfficialVerificationController::class, 'approve'])->name('verification.approve');
-    Route::patch('/admin/verifications/{verification}/reject', [OfficialVerificationController::class, 'reject'])->name('verification.reject');
-
     // F17 comments
     Route::post('/cases/{caseId}/comments', [CaseCommentController::class, 'store'])->whereNumber('caseId')->name('feedback.comments.store');
     Route::delete('/comments/{comment}', [CaseCommentController::class, 'destroy'])->name('feedback.comments.destroy');
@@ -26,6 +20,14 @@ Route::middleware('auth')->group(function () {
     // F17 tips: private list for owner/officials/admin
     Route::get('/cases/{caseId}/tips', [CaseTipController::class, 'index'])->whereNumber('caseId')->name('feedback.tips.index');
     Route::patch('/tips/{tip}/status', [CaseTipController::class, 'updateStatus'])->name('feedback.tips.status');
+});
+
+// F16 admin side: only admins (role middleware)
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/verifications', [OfficialVerificationController::class, 'adminIndex'])->name('verification.admin');
+    Route::get('/admin/verifications/{verification}/proof', [OfficialVerificationController::class, 'proof'])->name('verification.proof');
+    Route::patch('/admin/verifications/{verification}/approve', [OfficialVerificationController::class, 'approve'])->name('verification.approve');
+    Route::patch('/admin/verifications/{verification}/reject', [OfficialVerificationController::class, 'reject'])->name('verification.reject');
 });
 
 // Anyone can read comments and send a tip (tips are throttled against spam)
