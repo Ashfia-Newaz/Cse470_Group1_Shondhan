@@ -70,3 +70,5 @@ Route::middleware('auth')->group(function () {
 Route::get('/communities/{community}', [CommunityController::class, 'show'])->name('communities.show');
 Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show');
 Route::get('/drives/{drive}', [SearchDriveController::class, 'show'])->name('drives.show');
+
+require __DIR__.'/member4.php';
