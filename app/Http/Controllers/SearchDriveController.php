@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Area;
 use App\Models\SearchDrive;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 // F15: Search Drive Management — drives and volunteers
 class SearchDriveController extends Controller
@@ -13,7 +13,7 @@ class SearchDriveController extends Controller
     {
         $drives = SearchDrive::query()
             ->filter($request->query('area'), $request->query('status'))
-            ->with('organizer')
+            ->with('organizer', 'area')
             ->withCount(['volunteers', 'zones'])
             ->withCount(['zones as covered_zones_count' => fn ($q) => $q->where('is_covered', true)])
             ->orderBy('drive_date')
@@ -22,21 +22,21 @@ class SearchDriveController extends Controller
 
         return view('drives.index', [
             'drives' => $drives,
-            'areas' => config('areas'),
+            'areas' => Area::all(),
             'statuses' => SearchDrive::STATUSES,
         ]);
     }
 
     public function create()
     {
-        return view('drives.create', ['areas' => config('areas')]);
+        return view('drives.create', ['areas' => Area::all()]);
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
             'title' => 'required|string|max:150',
-            'area' => ['required', Rule::in(config('areas'))],
+            'area_id' => 'required|exists:areas,id',
             'drive_date' => 'required|date|after_or_equal:today',
             'meeting_point' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:2000',
@@ -66,7 +66,7 @@ class SearchDriveController extends Controller
 
     public function show(Request $request, SearchDrive $drive)
     {
-        $drive->load(['organizer', 'volunteers', 'zones.assignee']);
+        $drive->load(['organizer', 'area', 'volunteers', 'zones.assignee']);
 
         return view('drives.show', [
             'drive' => $drive,

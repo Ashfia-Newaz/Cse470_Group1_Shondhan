@@ -16,10 +16,10 @@
                 <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. Mirpur Shondhan Group" required>
             </label>
             <label>Area / thana
-                <select name="area" required>
+                <select name="area_id" required>
                     <option value="">Choose an area</option>
                     @foreach ($areas as $area)
-                        <option value="{{ $area }}" @selected(old('area') === $area)>{{ $area }}</option>
+                        <option value="{{ $area->id }}" @selected(old('area_id') == $area->id)>{{ $area->area_name }}</option>
                     @endforeach
                 </select>
             </label>

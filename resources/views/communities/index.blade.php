@@ -22,7 +22,7 @@
                         <div class="item item-row">
                             <div>
                                 <a href="{{ route('communities.show', $c) }}" class="item-title">{{ $c->name }}</a>
-                                <div class="muted">{{ $c->area }} · {{ number_format($c->members_count) }} members</div>
+                                <div class="muted">{{ $c->area->area_name }} · {{ number_format($c->members_count) }} members</div>
                             </div>
                             <a href="{{ route('communities.show', $c) }}" class="btn btn-outline">Open discussion</a>
                         </div>

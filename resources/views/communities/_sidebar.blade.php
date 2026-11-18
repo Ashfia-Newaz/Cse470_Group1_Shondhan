@@ -18,7 +18,7 @@
         <div class="item item-row">
             <div>
                 <a href="{{ route('communities.show', $c) }}" class="item-title">{{ $c->name }}</a>
-                <div class="muted">{{ $c->area }} · {{ number_format($c->members_count) }} {{ \Illuminate\Support\Str::plural('member', $c->members_count) }}</div>
+                <div class="muted">{{ $c->area->area_name }} · {{ number_format($c->members_count) }} {{ \Illuminate\Support\Str::plural('member', $c->members_count) }}</div>
             </div>
             @auth
                 @if (in_array($c->id, $joinedIds))

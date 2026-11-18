@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Area;
 use App\Models\Community;
 use App\Models\SearchDrive;
 use App\Models\User;
@@ -14,13 +15,16 @@ class CommunityDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(AreaSeeder::class);
+        $area = fn (string $name) => Area::where('area_name', $name)->value('id');
+
         $dola = User::firstOrCreate(['email' => 'dola@shondhan.test'], ['name' => 'Nishat Dola', 'password' => 'password']);
         $rahim = User::firstOrCreate(['email' => 'rahim@shondhan.test'], ['name' => 'Rahim Uddin', 'password' => 'password']);
         $sadia = User::firstOrCreate(['email' => 'sadia@shondhan.test'], ['name' => 'Sadia Akter', 'password' => 'password']);
 
         // ---- F14: communities and discussions ----
         $mirpur = Community::firstOrCreate(['name' => 'Mirpur Shondhan Group'], [
-            'area' => 'Mirpur',
+            'area_id' => $area('Mirpur'),
             'description' => 'Residents of Mirpur helping each other find missing people and share safety updates.',
             'created_by' => $dola->id,
         ]);
@@ -31,10 +35,10 @@ class CommunityDemoSeeder extends Seeder
             ['Uttara Volunteers', 'Uttara', $rahim],
             ['Mohammadpur Watch', 'Mohammadpur', $rahim],
         ];
-        foreach ($others as [$name, $area, $creator]) {
+        foreach ($others as [$name, $areaName, $creator]) {
             $c = Community::firstOrCreate(['name' => $name], [
-                'area' => $area,
-                'description' => "Community group for people living in {$area}.",
+                'area_id' => $area($areaName),
+                'description' => "Community group for people living in {$areaName}.",
                 'created_by' => $creator->id,
             ]);
             $c->members()->syncWithoutDetaching([$creator->id]);
@@ -59,7 +63,7 @@ class CommunityDemoSeeder extends Seeder
         if (SearchDrive::where('title', 'Search for Rafi, Mirpur 10')->doesntExist()) {
             $drive = SearchDrive::create([
                 'title' => 'Search for Rafi, Mirpur 10',
-                'area' => 'Mirpur',
+                'area_id' => $area('Mirpur'),
                 'drive_date' => now()->addDays(3)->toDateString(),
                 'meeting_point' => 'Mirpur 10 roundabout',
                 'description' => 'Rafi (12) was last seen near the Mirpur 10 metro station.',

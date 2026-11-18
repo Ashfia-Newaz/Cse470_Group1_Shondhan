@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\SearchDrive;
+use App\Models\Area;
 use App\Models\User;
+use Database\Seeders\AreaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,10 +14,21 @@ class SearchDriveTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(AreaSeeder::class);
+    }
+
+    private function areaId(string $name): int
+    {
+        return Area::where('area_name', $name)->value('id');
+    }
+
     private function makeDrive(User $organizer, array $zones = ['Block A', 'Block B']): SearchDrive
     {
         $drive = SearchDrive::create([
-            'title' => 'Search for Rafi', 'area' => 'Mirpur',
+            'title' => 'Search for Rafi', 'area_id' => $this->areaId('Mirpur'),
             'drive_date' => now()->addDay()->toDateString(), 'organizer_id' => $organizer->id,
         ]);
         foreach ($zones as $name) {
@@ -31,7 +44,7 @@ class SearchDriveTest extends TestCase
 
         $this->actingAs($user)->post('/drives', [
             'title' => 'Search for Rafi',
-            'area' => 'Mirpur',
+            'area_id' => $this->areaId('Mirpur'),
             'drive_date' => now()->addDay()->toDateString(),
             'zones' => "Block A\n\nBlock B\nBlock A\n", // blank line and duplicate are ignored
         ])->assertRedirect();
@@ -46,7 +59,7 @@ class SearchDriveTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)->post('/drives', [
-            'title' => 'Old', 'area' => 'Mirpur', 'drive_date' => '2020-01-01', 'zones' => 'A',
+            'title' => 'Old', 'area_id' => $this->areaId('Mirpur'), 'drive_date' => '2020-01-01', 'zones' => 'A',
         ])->assertSessionHasErrors('drive_date');
     }
 

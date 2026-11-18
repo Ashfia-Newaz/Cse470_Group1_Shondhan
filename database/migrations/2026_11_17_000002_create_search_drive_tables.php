@@ -13,7 +13,7 @@ return new class extends Migration
         Schema::create('search_drives', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->string('area');
+            $table->foreignId('area_id')->constrained();
             $table->text('description')->nullable();
             $table->date('drive_date');
             $table->string('meeting_point')->nullable();
