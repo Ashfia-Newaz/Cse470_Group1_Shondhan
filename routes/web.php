@@ -66,8 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/drives/{drive}/volunteer', [SearchDriveController::class, 'volunteer'])->name('drives.volunteer');
     Route::post('/drives/{drive}/withdraw', [SearchDriveController::class, 'withdraw'])->name('drives.withdraw');
     Route::delete('/drives/{drive}', [SearchDriveController::class, 'destroy'])->name('drives.destroy');
-    Route::patch('/zon
-    es/{zone}/assign', [SearchZoneController::class, 'assign'])->name('zones.assign');
+    Route::patch('/zones/{zone}/assign', [SearchZoneController::class, 'assign'])->name('zones.assign');
     Route::patch('/zones/{zone}/toggle', [SearchZoneController::class, 'toggle'])->name('zones.toggle');
 });
 
