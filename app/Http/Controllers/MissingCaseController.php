@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Area;
 use App\Models\CaseStatusHistory;
 use App\Models\MissingCase;
+use App\Services\ImageUploader;
 use Illuminate\Http\Request;
 
 class MissingCaseController extends Controller
@@ -32,7 +33,11 @@ class MissingCaseController extends Controller
             'last_seen_location' => 'nullable|string|max:255',
             'last_seen_at'       => 'required|date|before_or_equal:now',
             'gd_number'          => 'nullable|string|max:100',
+            'photo'              => 'nullable|'.ImageUploader::RULE,
         ]);
+
+        // F1: save the photo with the shared S4 uploader
+        $validated['photo'] = ImageUploader::store($request->file('photo'), 'cases');
 
         $validated['reporter_id'] = $request->user()->id;
         $case = MissingCase::create($validated);

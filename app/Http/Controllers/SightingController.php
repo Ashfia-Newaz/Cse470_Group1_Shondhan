@@ -56,6 +56,9 @@ class SightingController extends Controller
         $data['photo'] = ImageUploader::store($request->file('photo'), 'sightings');
         $sighting = Sighting::submitSighting($data, $request->user()->id);
 
+        // F3 (Member 1): an active case moves to "sighting" and the timeline records it
+        $case->markSightingReported($request->user()->id);
+
         // F20 (Member 4) can notify the family here later.
 
         return redirect()->route('sightings.show', $sighting)

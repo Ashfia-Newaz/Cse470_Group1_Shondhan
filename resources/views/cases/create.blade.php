@@ -5,7 +5,7 @@
 @section('content')
     <h1>Report a Missing Person</h1>
 
-    <form method="POST" action="{{ route('cases.store') }}">
+    <form method="POST" action="{{ route('cases.store') }}" enctype="multipart/form-data">
         @csrf
 
         <p>
@@ -26,6 +26,11 @@
                 <option value="female" @selected(old('gender') == 'female')>Female</option>
                 <option value="other" @selected(old('gender') == 'other')>Other</option>
             </select>
+        </p>
+
+        <p>
+            <label>Photo (jpg, png or webp, max 4 MB)</label><br>
+            <input type="file" name="photo" accept="image/*">
         </p>
 
         <p>

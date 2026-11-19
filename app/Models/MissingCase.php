@@ -76,6 +76,18 @@ class MissingCase extends Model
             && ($this->isReporter($user) || $user->isOfficial() || $user->isAdmin());
     }
 
+    // F1: full link to the case photo (null if no photo)
+    public function photoUrl(): ?string
+    {
+        return $this->photo ? asset('storage/'.$this->photo) : null;
+    }
+
+    // F3: called when someone posts a sighting (F6). Only an active case moves to "sighting".
+    public function markSightingReported(?int $userId): bool
+    {
+        return $this->status === 'active' && $this->changeStatus('sighting', $userId);
+    }
+
     public function canMoveTo(string $newStatus): bool
     {
         return in_array($newStatus, self::NEXT_STATUSES[$this->status] ?? [], true);
