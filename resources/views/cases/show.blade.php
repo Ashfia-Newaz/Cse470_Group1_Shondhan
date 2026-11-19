@@ -4,6 +4,9 @@
 
 @section('content')
     <h1>{{ $case->full_name }}</h1>
+    @if ($case->photoUrl())
+        <img src="{{ $case->photoUrl() }}" alt="Photo of {{ $case->full_name }}" style="max-height: 260px; width: auto; border-radius: 8px;">
+    @endif
     <p><strong>Status:</strong> {{ ucfirst($case->status) }}</p>
     <p><strong>Age:</strong> {{ $case->age }}</p>
     <p><strong>Gender:</strong> {{ ucfirst($case->gender) }}</p>
