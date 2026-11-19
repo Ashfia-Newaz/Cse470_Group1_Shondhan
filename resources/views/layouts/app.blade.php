@@ -14,14 +14,23 @@
         <div class="header-inner">
             <a href="/" class="brand">Shondhan</a>
             <nav class="main-nav" aria-label="Main">
+                <a href="{{ route('sightings.index') }}" class="{{ request()->is('sightings*') ? 'active' : '' }}">Sightings</a>
+                <a href="{{ route('found-persons.index') }}" class="{{ request()->is('found-persons*') ? 'active' : '' }}">Found Persons</a>
+                @auth
+                    <a href="{{ route('verification.create') }}">Get Verified</a>
+                    @if (auth()->user()->isOfficial() || auth()->user()->isAdmin())
+                        <a href="{{ route('verify.index') }}">Verify Cases</a>
+                    @endif
+                    @if (auth()->user()->isAdmin())
+                        <a href="{{ route('verification.admin') }}">Admin Verifications</a>
+                    @endif
+                @endauth
                 <a href="/" class="{{ request()->is('/') ? 'active' : '' }}">Home</a>
                 <a href="{{ route('cases.create') }}" class="{{ request()->is('cases/create') ? 'active' : '' }}">Report Missing</a>
                 <a href="{{ route('cases.index') }}" class="{{ request()->is('cases') || request()->is('cases/*') && !request()->is('cases/create') ? 'active' : '' }}">Cases</a>
                 <a href="{{ route('communities.index') }}" class="{{ request()->is('communities*', 'discussions*') ? 'active' : '' }}">Communities</a>
                 <a href="{{ route('drives.index') }}" class="{{ request()->is('drives*') ? 'active' : '' }}">Search Drives</a>
                 <a href="#">Messages</a>
-                <a href="{{ route('verify.index') }}" class="{{ request()->is('verify*') ? 'active' : '' }}">Verify Cases</a>
-            </nav>
             <div class="profile">
                 @auth
                     <span class="avatar" aria-hidden="true">{{ strtoupper(collect(explode(' ', auth()->user()->name))->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->join('')) }}</span>
