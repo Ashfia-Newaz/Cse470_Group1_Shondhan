@@ -6,8 +6,10 @@ use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\MissingCaseController;
+use App\Http\Controllers\FoundPersonController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
+use App\Http\Controllers\SightingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -73,4 +75,27 @@ Route::get('/communities/{community}', [CommunityController::class, 'show'])->na
 Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show');
 Route::get('/drives/{drive}', [SearchDriveController::class, 'show'])->name('drives.show');
 
+// ---------- Member 2: Sightings and Matching ----------
+// F6: Sighting Reports (anyone can browse; reporting needs login)
+Route::get('/sightings', [SightingController::class, 'index'])->name('sightings.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/sightings/create', [SightingController::class, 'create'])->name('sightings.create');
+    Route::post('/sightings', [SightingController::class, 'store'])->name('sightings.store');
+    Route::get('/sightings/{sighting}/edit', [SightingController::class, 'edit'])->name('sightings.edit');
+    Route::put('/sightings/{sighting}', [SightingController::class, 'update'])->name('sightings.update');
+    Route::delete('/sightings/{sighting}', [SightingController::class, 'destroy'])->name('sightings.destroy');
+});
+Route::get('/sightings/{sighting}', [SightingController::class, 'show'])->name('sightings.show');
+
+
+// F7: Found Person Posts (anyone can browse; posting needs login)
+Route::get('/found-persons', [FoundPersonController::class, 'index'])->name('found-persons.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/found-persons/create', [FoundPersonController::class, 'create'])->name('found-persons.create');
+    Route::post('/found-persons', [FoundPersonController::class, 'store'])->name('found-persons.store');
+    Route::get('/found-persons/{foundPerson}/edit', [FoundPersonController::class, 'edit'])->name('found-persons.edit');
+    Route::put('/found-persons/{foundPerson}', [FoundPersonController::class, 'update'])->name('found-persons.update');
+    Route::delete('/found-persons/{foundPerson}', [FoundPersonController::class, 'destroy'])->name('found-persons.destroy');
+});
+Route::get('/found-persons/{foundPerson}', [FoundPersonController::class, 'show'])->name('found-persons.show');
 require __DIR__.'/member4.php';
