@@ -7,6 +7,7 @@ use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\MissingCaseController;
 use App\Http\Controllers\FoundPersonController;
+use App\Http\Controllers\MatchReviewController;
 use App\Http\Controllers\MatchSuggestionController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
@@ -104,5 +105,9 @@ Route::get('/found-persons/{foundPerson}', [FoundPersonController::class, 'show'
 Route::middleware('auth')->group(function () {
     Route::get('/matches', [MatchSuggestionController::class, 'index'])->name('matches.index');
     Route::get('/cases/{case}/matches', [MatchSuggestionController::class, 'forCase'])->name('matches.case');
+
+    // F9: Match Review and Confirmation (family, officials and admins)
+    Route::post('/matches/{match}/confirm', [MatchReviewController::class, 'confirm'])->name('matches.confirm');
+    Route::post('/matches/{match}/reject', [MatchReviewController::class, 'reject'])->name('matches.reject');
 });
 require __DIR__.'/member4.php';
