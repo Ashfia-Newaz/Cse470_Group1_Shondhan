@@ -7,6 +7,7 @@ use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\MissingCaseController;
 use App\Http\Controllers\FoundPersonController;
+use App\Http\Controllers\MatchSuggestionController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
 use App\Http\Controllers\SightingController;
@@ -98,4 +99,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/found-persons/{foundPerson}', [FoundPersonController::class, 'destroy'])->name('found-persons.destroy');
 });
 Route::get('/found-persons/{foundPerson}', [FoundPersonController::class, 'show'])->name('found-persons.show');
+
+// F8: Smart Match Suggestions (only the family, officials and admins see matches)
+Route::middleware('auth')->group(function () {
+    Route::get('/matches', [MatchSuggestionController::class, 'index'])->name('matches.index');
+    Route::get('/cases/{case}/matches', [MatchSuggestionController::class, 'forCase'])->name('matches.case');
+});
 require __DIR__.'/member4.php';
