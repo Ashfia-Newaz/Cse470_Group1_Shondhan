@@ -6,6 +6,7 @@ use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\MissingCaseController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FoundPersonController;
 use App\Http\Controllers\MatchReviewController;
 use App\Http\Controllers\MatchSuggestionController;
@@ -110,4 +111,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/matches/{match}/confirm', [MatchReviewController::class, 'confirm'])->name('matches.confirm');
     Route::post('/matches/{match}/reject', [MatchReviewController::class, 'reject'])->name('matches.reject');
 });
+
+// F10: User Profile and Helper Points (anyone can see the leaderboard and public profiles)
+Route::get('/leaderboard', [ProfileController::class, 'leaderboard'])->name('leaderboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'mine'])->name('profile.mine');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
+Route::get('/users/{user}', [ProfileController::class, 'show'])->name('profile.show');
 require __DIR__.'/member4.php';
