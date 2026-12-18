@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Area;
 use App\Models\FoundPerson;
+use App\Models\MatchSuggestion;
 use App\Services\ImageUploader;
 use Illuminate\Http\Request;
 
@@ -51,6 +52,7 @@ class FoundPersonController extends Controller
 
         $data['photo'] = ImageUploader::store($request->file('photo'), 'found-persons');
         $post = FoundPerson::createPost($data, $request->user()->id);
+        MatchSuggestion::matchFoundPerson($post); // F8: look for matching missing cases
 
         return redirect()->route('found-persons.show', $post)->with('success', 'Found person post published.');
     }
@@ -90,6 +92,7 @@ class FoundPersonController extends Controller
         }
 
         $foundPerson->updatePost($data);
+        MatchSuggestion::matchFoundPerson($foundPerson); // F8: update the scores
 
         return redirect()->route('found-persons.show', $foundPerson)->with('success', 'Post updated.');
     }

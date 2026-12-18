@@ -46,7 +46,7 @@
                 <h2 class="side-title">Missing person</h2>
                 <div class="facts">
                     <span><strong>{{ $sighting->missingCase->full_name }}</strong>, {{ $sighting->missingCase->age }}</span>
-                    <span>Last seen in {{ $sighting->missingCase->last_seen_area }}</span>
+                    <span>Last seen in {{ $sighting->missingCase->area->area_name ?? 'unknown area' }}</span>
                 </div>
                 <a href="{{ route('cases.show', $sighting->missingCase) }}" class="btn btn-outline btn-block" style="margin-top: 14px;">View case</a>
                 <a href="{{ route('sightings.index', ['case' => $sighting->case_id]) }}" style="display: block; margin-top: 10px;">All sightings for this case</a>

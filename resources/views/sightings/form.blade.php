@@ -27,7 +27,7 @@
                         <option value="">Choose a case</option>
                         @foreach ($cases as $case)
                             <option value="{{ $case->id }}" @selected(old('case_id', $selectedCase) == $case->id)>
-                                {{ $case->full_name }} ({{ $case->age }}, last seen in {{ $case->last_seen_area }})
+                                {{ $case->full_name }} ({{ $case->age }}, last seen in {{ $case->area->area_name ?? 'unknown area' }})
                             </option>
                         @endforeach
                     </select>

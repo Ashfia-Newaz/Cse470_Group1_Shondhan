@@ -19,7 +19,7 @@ class SightingTest extends TestCase
     {
         return MissingCase::create([
             'full_name' => 'Rafi Ahmed', 'age' => 9, 'gender' => 'male',
-            'last_seen_area' => 'Mirpur', 'last_seen_at' => now()->subDay(), 'status' => $status,
+            'last_seen_at' => now()->subDay(), 'status' => $status,
         ]);
     }
 
