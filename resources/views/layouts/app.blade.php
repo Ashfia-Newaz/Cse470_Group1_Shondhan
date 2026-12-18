@@ -17,6 +17,7 @@
                 <a href="/" class="{{ request()->is('/') ? 'active' : '' }}">Home</a>
                 <a href="{{ route('cases.create') }}" class="{{ request()->is('cases/create') ? 'active' : '' }}">Report Missing</a>
                 <a href="{{ route('cases.index') }}" class="{{ request()->is('cases') || request()->is('cases/*') && !request()->is('cases/create') ? 'active' : '' }}">Cases</a>
+                <a href="{{ route('map.index') }}" class="{{ request()->is('map') ? 'active' : '' }}">Map</a>
                 <a href="{{ route('communities.index') }}" class="{{ request()->is('communities*', 'discussions*') ? 'active' : '' }}">Communities</a>
                 <a href="{{ route('drives.index') }}" class="{{ request()->is('drives*') ? 'active' : '' }}">Search Drives</a>
                 <a href="{{ url('/messages') }}">Messages</a>
