@@ -33,6 +33,7 @@
                 @auth
                     <span class="avatar" aria-hidden="true">{{ strtoupper(collect(explode(' ', auth()->user()->name))->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->join('')) }}</span>
                     <span>{{ auth()->user()->name }}</span>
+                    <a href="{{ route('follows.index') }}" class="{{ request()->is('following') ? 'active' : '' }}">Following</a>
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
                         <button class="link-button">Log out</button>

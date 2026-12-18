@@ -6,6 +6,7 @@ use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\FeedController;
+use App\Http\Controllers\FollowController;
 use App\Http\Controllers\MissingCaseController;
 use App\Http\Controllers\FoundPersonController;
 use App\Http\Controllers\SearchDriveController;
@@ -76,6 +77,14 @@ Route::middleware('auth')->group(function () {
 Route::get('/map', [MapController::class, 'index'])->name('map.index');
 // F12: Area Feed with Search and Filters (anyone can see it)
 Route::get('/feed', [FeedController::class, 'index'])->name('feed.index');
+
+// F13: Follow System (login needed)
+Route::middleware('auth')->group(function () {
+    Route::get('/following', [FollowController::class, 'index'])->name('follows.index');
+    Route::post('/follows', [FollowController::class, 'store'])->name('follows.store');
+    Route::delete('/follows', [FollowController::class, 'destroy'])->name('follows.destroy');
+});
+
 // Placed after /create routes so "create" is not read as an id
 Route::get('/communities/{community}', [CommunityController::class, 'show'])->name('communities.show');
 Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show');
