@@ -26,7 +26,7 @@ class MatchSuggestionController extends Controller
         // Refresh scores, so cases approved after a found person was posted also get matches
         $cases->each(fn (MissingCase $case) => MatchSuggestion::matchCase($case));
 
-        $matches = MatchSuggestion::with(['missingCase.area', 'foundPerson.area', 'sighting.area'])
+        $matches = MatchSuggestion::with(['missingCase.area', 'foundPerson.area', 'sighting.area', 'reviews.reviewer'])
             ->where('status', $status)
             ->when(! $user->isOfficial() && ! $user->isAdmin(),
                 fn ($q) => $q->whereHas('missingCase', fn ($c) => $c->where('reporter_id', $user->id)))
@@ -48,7 +48,7 @@ class MatchSuggestionController extends Controller
 
         MatchSuggestion::matchCase($case);
 
-        $matches = MatchSuggestion::with(['foundPerson.area', 'sighting.area'])
+        $matches = MatchSuggestion::with(['foundPerson.area', 'sighting.area', 'reviews.reviewer'])
             ->where('case_id', $case->id)
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'confirmed' THEN 1 ELSE 2 END")
             ->orderByDesc('match_score')

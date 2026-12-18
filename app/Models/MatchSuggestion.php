@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // F8: Smart Match Suggestions (class diagram: MatchSuggestion)
 // A rule-based score (0 to 100) that says how likely a found person or a sighting is the missing person.
@@ -42,6 +43,12 @@ class MatchSuggestion extends Model
     public function foundPerson(): BelongsTo
     {
         return $this->belongsTo(FoundPerson::class);
+    }
+
+    // F9: who confirmed or rejected this match
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(MatchReview::class, 'match_id')->latest();
     }
 
     // ---------------------------------------------------------------

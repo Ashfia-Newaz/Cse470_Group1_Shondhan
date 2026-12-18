@@ -34,6 +34,28 @@
                     <li>{{ $factor }}</li>
                 @endforeach
             </ul>
+
+            {{-- F9: Match Review and Confirmation --}}
+            @if ($match->status === 'pending' && $match->missingCase->canBeUpdatedBy(auth()->user()))
+                <form method="POST" class="form" style="margin-top: 10px;">
+                    @csrf
+                    <label>Remarks (optional)
+                        <input type="text" name="remarks" maxlength="500" placeholder="e.g. Confirmed by phone with the shelter">
+                    </label>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-small" formaction="{{ route('matches.confirm', $match) }}"
+                                onclick="return confirm('{{ $person ? 'Confirm this is the missing person? The case will be marked found.' : 'Confirm this sighting?' }}')">
+                            {{ $person ? 'Confirm match' : 'Confirm sighting' }}
+                        </button>
+                        <button class="btn btn-danger btn-small" formaction="{{ route('matches.reject', $match) }}">Reject</button>
+                    </div>
+                </form>
+            @elseif ($review = $match->reviews->first())
+                <p class="muted" style="margin-top: 8px;">
+                    {{ ucfirst($review->decision) }} by {{ $review->reviewer->name ?? 'a user' }}
+                    on {{ $review->created_at->format('d M Y') }}@if ($review->remarks): "{{ $review->remarks }}"@endif
+                </p>
+            @endif
         </div>
     </div>
 </div>
