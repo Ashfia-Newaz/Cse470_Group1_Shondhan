@@ -1,8 +1,11 @@
 <?php
 
+
+
 use App\Http\Controllers\CaseCommentController;
 use App\Http\Controllers\CaseTipController;
 use App\Http\Controllers\OfficialVerificationController;
+use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Route;
 
 // Member 4: F16 Official Verification, F17 Comments and Anonymous Tips
@@ -20,6 +23,17 @@ Route::middleware('auth')->group(function () {
     // F17 tips: private list for owner/officials/admin
     Route::get('/cases/{caseId}/tips', [CaseTipController::class, 'index'])->whereNumber('caseId')->name('feedback.tips.index');
     Route::patch('/tips/{tip}/status', [CaseTipController::class, 'updateStatus'])->name('feedback.tips.status');
+
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/search', [MessageController::class, 'search'])->name('messages.search');
+    Route::post('/messages/start', [MessageController::class, 'start'])->name('messages.start');
+    Route::post('/messages/keys', [MessageController::class, 'storeKeys'])
+    ->name('messages.keys');
+    Route::get('/messages/{conversation}', [MessageController::class, 'show'])->whereNumber('conversation')->name('messages.show');
+    Route::post('/messages/{conversation}', [MessageController::class, 'store'])->whereNumber('conversation')->name('messages.store'); 
+
+
+
 });
 
 // F16 admin side: only admins (role middleware)
