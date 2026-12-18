@@ -19,8 +19,13 @@
                 <a href="{{ route('cases.index') }}" class="{{ request()->is('cases') || request()->is('cases/*') && !request()->is('cases/create') ? 'active' : '' }}">Cases</a>
                 <a href="{{ route('communities.index') }}" class="{{ request()->is('communities*', 'discussions*') ? 'active' : '' }}">Communities</a>
                 <a href="{{ route('drives.index') }}" class="{{ request()->is('drives*') ? 'active' : '' }}">Search Drives</a>
-                <a href="#">Messages</a>
+                <a href="{{ url('/messages') }}">Messages</a>
                 <a href="{{ route('verify.index') }}" class="{{ request()->is('verify*') ? 'active' : '' }}">Verify Cases</a>
+               <a href="{{ route('verification.create') }}" class="{{ request()->is('verification') ? 'active' : '' }}">Become Official</a>
+                @if(auth()->check() && auth()->user()->role === 'admin')
+              <a href="{{ route('verification.admin') }}" class="{{ request()->is('admin/verifications*') ? 'active' : '' }}">Verification Requests</a>
+             @endif
+
             </nav>
             <div class="profile">
                 @auth
