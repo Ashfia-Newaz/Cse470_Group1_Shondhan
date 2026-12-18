@@ -31,6 +31,7 @@ class MatchReview extends Model
         if ($match->sighting) {
             // A confirmed sighting (F10 gives the reporter helper points for this)
             $match->sighting->update(['status' => 'confirmed']);
+            HelperPointTransaction::forConfirmedSighting($match->sighting);
         }
 
         if ($match->foundPerson) {
