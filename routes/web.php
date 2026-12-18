@@ -29,7 +29,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // F1: Missing Person Report Management
 // Reporting a case needs login so we know who the reporter is
 Route::resource('cases', MissingCaseController::class)
-    ->only(['create', 'store'])->middleware('auth');
+    ->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('auth');
 Route::resource('cases', MissingCaseController::class)
     ->only(['index', 'show']);
 

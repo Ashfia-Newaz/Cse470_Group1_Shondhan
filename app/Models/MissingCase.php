@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\ImageUploader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class MissingCase extends Model
 {
@@ -44,6 +46,12 @@ class MissingCase extends Model
     // Statuses the reporter (family) can set from the case page
     public const OWNER_STATUSES = ['sighting', 'found', 'closed'];
 
+    // F1: the reporter can edit the case while it has one of these statuses
+    public const EDITABLE_STATUSES = ['pending', 'active', 'sighting'];
+
+    // F1: these cases are not public
+    public const PRIVATE_STATUSES = ['pending', 'rejected'];
+
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reporter_id');
@@ -74,6 +82,48 @@ class MissingCase extends Model
     {
         return $user !== null
             && ($this->isReporter($user) || $user->isOfficial() || $user->isAdmin());
+    }
+
+    // F1: everyone can see verified cases. Pending and rejected ones are private.
+    public function canBeViewedBy(?User $user): bool
+    {
+        return ! in_array($this->status, self::PRIVATE_STATUSES, true) || $this->canBeUpdatedBy($user);
+    }
+
+    // F1: only the reporter can edit, and only while the case is open
+    public function canBeEditedBy(?User $user): bool
+    {
+        return $this->isReporter($user) && in_array($this->status, self::EDITABLE_STATUSES, true);
+    }
+
+    // F1: the reporter can delete a pending or rejected case. An admin can delete any case.
+    public function canBeDeletedBy(?User $user): bool
+    {
+        return $user !== null
+            && ($user->isAdmin()
+                || ($this->isReporter($user) && in_array($this->status, self::PRIVATE_STATUSES, true)));
+    }
+
+    // F1: class diagram method +updateCase()
+    public function updateCase(array $data): bool
+    {
+        return $this->update($data);
+    }
+
+    // F1: delete the case and everything that belongs to it
+    public function deleteCase(): void
+    {
+        $photos = Sighting::where('case_id', $this->id)->pluck('photo')->push($this->photo);
+
+        DB::transaction(function () {
+            // These two tables have no foreign key, so we clean them here.
+            // Sightings and the timeline are deleted by the database.
+            CaseComment::where('case_id', $this->id)->delete();
+            CaseTip::where('case_id', $this->id)->delete();
+            $this->delete();
+        });
+
+        $photos->each(fn ($photo) => ImageUploader::delete($photo));
     }
 
     // F1: full link to the case photo (null if no photo)
