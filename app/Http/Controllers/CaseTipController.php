@@ -13,6 +13,9 @@ class CaseTipController extends Controller
     public function store(Request $request, int $caseId)
     {
         abort_unless(CaseAccess::exists($caseId), 404);
+        if (CaseAccess::isOwner($request->user(), $caseId)) {
+          return back()->with('error', 'You cannot submit a tip on your own case.');
+        }
 
         $data = $request->validate([
             'body' => 'required|string|min:10|max:3000',

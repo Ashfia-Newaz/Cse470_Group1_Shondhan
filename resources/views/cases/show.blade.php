@@ -46,5 +46,12 @@
         <p>No status changes yet.</p>
     @endforelse
 
+    <p><a href="{{ route('feedback.discussion', $case->id) }}">Comments and tips</a></p>
+    @if ($case->isReporter(auth()->user()) || in_array(auth()->user()->role, ['official', 'admin']))
+       <p><a href="{{ route('feedback.tips.index', $case->id) }}">View tips for this case</a></p>
+    @endif
     <a href="{{ route('cases.index') }}">← Back to all cases</a>
+
+
+
 @endsection
