@@ -6,7 +6,10 @@ use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\MissingCaseController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FoundPersonController;
+use App\Http\Controllers\MatchReviewController;
+use App\Http\Controllers\MatchSuggestionController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
 use App\Http\Controllers\SightingController;
@@ -29,7 +32,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // F1: Missing Person Report Management
 // Reporting a case needs login so we know who the reporter is
 Route::resource('cases', MissingCaseController::class)
-    ->only(['create', 'store'])->middleware('auth');
+    ->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('auth');
 Route::resource('cases', MissingCaseController::class)
     ->only(['index', 'show']);
 
@@ -98,4 +101,22 @@ Route::middleware('auth')->group(function () {
     Route::delete('/found-persons/{foundPerson}', [FoundPersonController::class, 'destroy'])->name('found-persons.destroy');
 });
 Route::get('/found-persons/{foundPerson}', [FoundPersonController::class, 'show'])->name('found-persons.show');
+
+// F8: Smart Match Suggestions (only the family, officials and admins see matches)
+Route::middleware('auth')->group(function () {
+    Route::get('/matches', [MatchSuggestionController::class, 'index'])->name('matches.index');
+    Route::get('/cases/{case}/matches', [MatchSuggestionController::class, 'forCase'])->name('matches.case');
+
+    // F9: Match Review and Confirmation (family, officials and admins)
+    Route::post('/matches/{match}/confirm', [MatchReviewController::class, 'confirm'])->name('matches.confirm');
+    Route::post('/matches/{match}/reject', [MatchReviewController::class, 'reject'])->name('matches.reject');
+});
+
+// F10: User Profile and Helper Points (anyone can see the leaderboard and public profiles)
+Route::get('/leaderboard', [ProfileController::class, 'leaderboard'])->name('leaderboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'mine'])->name('profile.mine');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
+Route::get('/users/{user}', [ProfileController::class, 'show'])->name('profile.show');
 require __DIR__.'/member4.php';

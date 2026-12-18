@@ -17,6 +17,19 @@
     <p><strong>Last seen at:</strong> {{ $case->last_seen_at->format('d M Y, h:i A') }}</p>
     <p><strong>GD number:</strong> {{ $case->gd_number ?? 'Not filed' }}</p>
 
+    {{-- F1: edit and delete --}}
+    @if ($case->canBeEditedBy(auth()->user()))
+        <a href="{{ route('cases.edit', $case) }}" class="btn btn-outline">Edit case</a>
+    @endif
+    @if ($case->canBeDeletedBy(auth()->user()))
+        <form method="POST" action="{{ route('cases.destroy', $case) }}" style="display: inline;"
+              onsubmit="return confirm('Delete this case? This cannot be undone.')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger">Delete case</button>
+        </form>
+    @endif
+
     {{-- F3: buttons for the reporter to move the case forward --}}
     @if ($case->canBeUpdatedBy(auth()->user()) && count($case->ownerNextStatuses()) > 0)
         <h2>Update case status</h2>
@@ -46,5 +59,12 @@
         <p>No status changes yet.</p>
     @endforelse
 
+    <p><a href="{{ route('feedback.discussion', $case->id) }}">Comments and tips</a></p>
+    @if ($case->canBeUpdatedBy(auth()->user()))
+       <p><a href="{{ route('feedback.tips.index', $case->id) }}">View tips for this case</a></p>
+    @endif
     <a href="{{ route('cases.index') }}">← Back to all cases</a>
+
+
+
 @endsection

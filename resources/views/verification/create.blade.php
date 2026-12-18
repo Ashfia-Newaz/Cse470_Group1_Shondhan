@@ -4,7 +4,7 @@
 
 @section('content')
     <h1>Official account verification</h1>
-    <p>Police officers, ward officials and NGO workers can request a verified badge. An admin checks your ID before approving.</p>
+    <p>Police officers, ward officials and NGO workers can request a verified badge. An admin will check your official ID and supporting official documents before approving your request.</p>
 
     @if (auth()->user()->is_verified)
         <div class="alert alert-success">Your account is verified. @include('partials.verified-badge', ['user' => auth()->user()])</div>
@@ -25,8 +25,19 @@
                     <input type="text" name="designation" value="{{ old('designation') }}" required style="width:100%;" placeholder="e.g. Sub-Inspector"></label></p>
                 <p><label>ID number<br>
                     <input type="text" name="id_number" value="{{ old('id_number') }}" required style="width:100%;"></label></p>
-                <p><label>Photo of ID card (JPG or PNG, max 2 MB)<br>
-                    <input type="file" name="proof" accept=".jpg,.jpeg,.png" required></label></p>
+                <p>
+                  <label>
+                    Upload Official Verification Document (JPG or PNG, max 2 MB)<br>
+                    <small>
+                        Police officers: Upload your official police ID card.<br>
+                        Ward officials: Upload your official identification.<br>
+                        NGO workers: Upload your NGO employee ID or authorization document.<br>
+                        Your document will be reviewed by an admin before verification.
+                    </small>
+                    <br>
+                    <input type="file" name="proof" accept=".jpg,.jpeg,.png" required>
+                   </label>
+                </p>
                 <p><label>Note (optional)<br>
                     <textarea name="note" rows="3" style="width:100%;">{{ old('note') }}</textarea></label></p>
                 <button class="btn">Submit for verification</button>

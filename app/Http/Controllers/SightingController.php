@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Area;
+use App\Models\MatchSuggestion;
 use App\Models\MissingCase;
 use App\Models\Sighting;
 use App\Services\ImageUploader;
@@ -59,6 +60,9 @@ class SightingController extends Controller
         // F3 (Member 1): an active case moves to "sighting" and the timeline records it
         $case->markSightingReported($request->user()->id);
 
+        // F8: score this sighting for the family to review
+        MatchSuggestion::matchSighting($sighting);
+
         // F20 (Member 4) can notify the family here later.
 
         return redirect()->route('sightings.show', $sighting)
@@ -100,6 +104,7 @@ class SightingController extends Controller
         }
 
         $sighting->updateSighting($data);
+        MatchSuggestion::matchSighting($sighting); // F8: update the score
 
         return redirect()->route('sightings.show', $sighting)->with('success', 'Sighting updated.');
     }

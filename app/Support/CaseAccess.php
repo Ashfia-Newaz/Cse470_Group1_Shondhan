@@ -26,7 +26,8 @@ class CaseAccess
 
         $case = $model::find($caseId);
 
-        return $case && (int) ($case->user_id ?? 0) === $user->id;
+        
+        return $case && (int) ($case->reporter_id ?? $case->user_id ?? 0) === $user->id;
     }
 
     // Tips are private: owner of the case, verified officials and admins only
