@@ -52,6 +52,9 @@ class MissingCase extends Model
     // F1: these cases are not public
     public const PRIVATE_STATUSES = ['pending', 'rejected'];
 
+    // F4: cases with these statuses can have a poster
+    public const POSTER_STATUSES = ['active', 'sighting'];
+
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reporter_id');
@@ -102,6 +105,12 @@ class MissingCase extends Model
         return $user !== null
             && ($user->isAdmin()
                 || ($this->isReporter($user) && in_array($this->status, self::PRIVATE_STATUSES, true)));
+    }
+
+    // F4: a poster is only for verified cases where the person is still missing
+    public function canHavePoster(): bool
+    {
+        return in_array($this->status, self::POSTER_STATUSES, true);
     }
 
     // F1: class diagram method +updateCase()
