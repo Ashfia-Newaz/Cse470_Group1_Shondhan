@@ -13,6 +13,7 @@ use App\Http\Controllers\MatchSuggestionController;
 use App\Http\Controllers\SearchDriveController;
 use App\Http\Controllers\SearchZoneController;
 use App\Http\Controllers\SightingController;
+use App\Http\Controllers\MapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -72,6 +73,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/zones/{zone}/assign', [SearchZoneController::class, 'assign'])->name('zones.assign');
     Route::patch('/zones/{zone}/toggle', [SearchZoneController::class, 'toggle'])->name('zones.toggle');
 });
+
+// F11: Case and Sighting Map View (anyone can see it)
+Route::get('/map', [MapController::class, 'index'])->name('map.index');
 
 // Placed after /create routes so "create" is not read as an id
 Route::get('/communities/{community}', [CommunityController::class, 'show'])->name('communities.show');
