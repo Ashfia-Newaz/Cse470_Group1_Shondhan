@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,18 +25,30 @@
                 <a href="{{ route('sightings.index') }}" class="{{ request()->is('sightings*') ? 'active' : '' }}">Sightings</a>
                 <a href="{{ route('found-persons.index') }}" class="{{ request()->is('found-persons*') ? 'active' : '' }}">Found Persons</a>
                 <a href="{{ route('leaderboard') }}" class="{{ request()->is('leaderboard*') ? 'active' : '' }}">Leaderboard</a>
+
                 @auth
                     <a href="{{ route('matches.index') }}" class="{{ request()->is('matches*') ? 'active' : '' }}">Matches</a>
                     <a href="{{ route('profile.mine') }}" class="{{ request()->is('profile*') ? 'active' : '' }}">My profile</a>
+
+                    @if (auth()->user()->role !== 'admin')
+                        <a href="{{ route('reports.index') }}" class="{{ request()->is('reports*') ? 'active' : '' }}">Report / Block</a>
+                    @endif
                 @endauth
+
                 <a href="{{ url('/messages') }}">Messages</a>
+
                 @if (auth()->check() && in_array(auth()->user()->role, ['official', 'admin']))
                     <a href="{{ route('verify.index') }}" class="{{ request()->is('verify*') ? 'active' : '' }}">Verify Cases</a>
                 @endif
+
                 <a href="{{ route('verification.create') }}" class="{{ request()->is('verification') ? 'active' : '' }}">Become Official</a>
+
                 @if (auth()->check() && auth()->user()->role === 'admin')
                     <a href="{{ route('verification.admin') }}" class="{{ request()->is('admin/verifications*') ? 'active' : '' }}">Verification Requests</a>
+
+                    <a href="{{ route('admin.reports.index') }}" class="{{ request()->is('admin/reports*') ? 'active' : '' }}">User Reports</a>
                 @endif
+
             </nav>
             <div class="profile">
                 @auth
