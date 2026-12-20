@@ -5,6 +5,7 @@ use App\Http\Controllers\CaseStatusController;
 use App\Http\Controllers\CaseVerificationController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DiscussionController;
+use App\Http\Controllers\FeedController;
 use App\Http\Controllers\MissingCaseController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FoundPersonController;
@@ -76,7 +77,8 @@ Route::middleware('auth')->group(function () {
 
 // F11: Case and Sighting Map View (anyone can see it)
 Route::get('/map', [MapController::class, 'index'])->name('map.index');
-
+// F12: Area Feed with Search and Filters (anyone can see it)
+Route::get('/feed', [FeedController::class, 'index'])->name('feed.index');
 // Placed after /create routes so "create" is not read as an id
 Route::get('/communities/{community}', [CommunityController::class, 'show'])->name('communities.show');
 Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show');
