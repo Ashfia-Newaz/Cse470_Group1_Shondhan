@@ -36,6 +36,18 @@
         <a href="{{ route('sightings.create', ['case' => $case->id]) }}" class="btn btn-outline">Report a sighting</a>
     @endif
 
+    {{-- F5: reunion story --}}
+    @if ($case->reunionStory?->canBeViewedBy(auth()->user()))
+        <a href="{{ route('stories.show', $case->reunionStory) }}" class="btn">Read the reunion story</a>
+    @elseif ($case->canHaveStoryBy(auth()->user()))
+        <a href="{{ route('stories.create', $case) }}" class="btn">Share your reunion story</a>
+    @endif
+
+    {{-- F8 (Member 2): likely matches, for the family, officials and admins --}}
+    @if ($case->canBeUpdatedBy(auth()->user()))
+        <a href="{{ route('matches.case', $case) }}" class="btn btn-outline">View matches</a>
+    @endif
+
     {{-- F3: buttons for the reporter to move the case forward --}}
     @if ($case->canBeUpdatedBy(auth()->user()) && count($case->ownerNextStatuses()) > 0)
         <h2>Update case status</h2>
