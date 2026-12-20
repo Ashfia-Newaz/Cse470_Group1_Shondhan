@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\CaseComment;
+use App\Models\MissingCase;
 use App\Support\CaseAccess;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 // F17: Comments (public, can be anonymous, one level of replies)
@@ -27,19 +29,41 @@ class CaseCommentController extends Controller
         ]);
 
         $parentId = $data['parent_id'] ?? null;
+
+        // Determine who should receive the notification
         if ($parentId) {
             $parent = CaseComment::findOrFail($parentId);
+
             abort_unless((int) $parent->case_id === $caseId, 404);
-            $parentId = $parent->parent_id ?? $parent->id; // replies stay one level deep
+
+            // Notify the original comment author when someone replies
+            $notificationUserId = $parent->user_id;
+
+            $parentId = $parent->parent_id ?? $parent->id;
+        } else {
+            // Notify the person who reported the case for a new comment
+            $case = MissingCase::findOrFail($caseId);
+            $notificationUserId = $case->reporter_id;
         }
 
-        CaseComment::create([
+        $comment = CaseComment::create([
             'case_id' => $caseId,
             'user_id' => $request->user()->id,
             'parent_id' => $parentId,
             'body' => $data['body'],
             'is_anonymous' => $request->boolean('anonymous'),
         ]);
+
+        // Send a private notification, excluding the person who commented
+        if ($notificationUserId && (int) $notificationUserId !== (int) $request->user()->id) {
+
+            NotificationService::sendToUser(
+                $notificationUserId,
+                'case_comment',
+                'Someone commented on or replied to your missing-person case discussion.',
+                route('cases.show', $caseId)
+            );
+        }
 
         return back()->with('success', 'Comment posted.');
     }
@@ -54,3 +78,4 @@ class CaseCommentController extends Controller
         return back()->with('success', 'Comment deleted.');
     }
 }
+

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Message;
 use App\Models\Conversation;
 use App\Models\UserBlock;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -183,6 +184,14 @@ class MessageController extends Controller
             'ciphertext' => $data['ciphertext'],
             'iv' => $data['iv'],
         ]);
+
+        // Notify only the other participant about the new message
+        NotificationService::sendToUser(
+            $otherId,
+            'new_message',
+            'You have received a new message.',
+            route('messages.show', $conversation->id)
+        );
 
         return back()->with('success', 'Encrypted message sent.');
     }

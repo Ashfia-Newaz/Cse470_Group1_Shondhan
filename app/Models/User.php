@@ -91,4 +91,13 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserBlock::class, 'blocked_user_id');
     }
+    public function notifications(): HasMany
+    {
+       return $this->hasMany(Notification::class);
+    }
+    public function isSafe(): bool
+    {
+      return (bool) $this->is_safe;
+    }
 }
+

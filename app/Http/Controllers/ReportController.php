@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\UserReport;
 use App\Models\UserBlock;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -57,12 +58,23 @@ class ReportController extends Controller
         $evidencePath = $request->file('evidence')
             ->store('report-evidence', 'public');
 
-        UserReport::create([
+        $report = UserReport::create([
             'reporter_id' => auth()->id(),
             'reported_user_id' => $data['reported_user_id'],
             'description' => $data['description'],
             'evidence_path' => $evidencePath,
         ]);
+
+        // Notify all admins when a new report is submitted
+        $admins = User::where('role', 'admin')->get();
+
+        foreach ($admins as $admin) {
+            NotificationService::sendToUser(
+                $admin->id,
+                'new_report',
+                'A new user report has been submitted and is waiting for your review.'
+            );
+        }
 
         return back()->with('success', 'Your report has been submitted successfully.');
     }
@@ -136,6 +148,19 @@ class ReportController extends Controller
             'reviewed_by' => auth()->id(),
             'reviewed_at' => now(),
         ]);
+
+        // Mark the reported user as not safe and notify them when accepted
+        if ($data['status'] === 'accepted') {
+
+            User::where('id', $report->reported_user_id)
+                ->update(['is_safe' => false]);
+
+            NotificationService::sendToUser(
+                $report->reported_user_id,
+                'report_accepted',
+                'An admin has reviewed a report concerning your account. Your account has been marked as Not Safe.'
+            );
+        }
 
         return back()->with('success', 'Report reviewed successfully.');
     }

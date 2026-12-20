@@ -154,3 +154,4 @@ Route::middleware('auth')->group(function () {
 Route::get('/users/{user}', [ProfileController::class, 'show'])->name('profile.show');
 require __DIR__.'/member4.php';
 require __DIR__.'/report.php';
+require __DIR__.'/notifications.php';

@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', $isOwn ? 'My profile' : $profileUser->name)
@@ -8,6 +9,12 @@
         <h1>
             {{ $isOwn ? 'My profile' : $profileUser->name }}
             @include('partials.verified-badge', ['user' => $profileUser])
+
+            @if (!$profileUser->isSafe())
+                <span class="badge" style="background-color: #dc3545; color: white;">
+                    Not Safe
+                </span>
+            @endif
         </h1>
         <p class="subtitle">
             {{ $profileUser->helper_points }} helper points

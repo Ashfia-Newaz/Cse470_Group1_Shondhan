@@ -6,6 +6,7 @@ use App\Models\Area;
 use App\Models\Follow;
 use App\Models\MissingCase;
 use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -34,6 +35,16 @@ class FollowController extends Controller
         [$type, $id] = $this->validTarget($request);
 
         Follow::followTarget($request->user(), $type, $id);
+
+        // Notify the followed user when someone follows their account
+        if ($type === 'user') {
+            NotificationService::sendToUser(
+                $id,
+                'new_follower',
+                $request->user()->name.' started following you.',
+                route('follows.index')
+            );
+        }
 
         return back()->with('success', 'You are now following this '.($type === 'user' ? 'account' : $type).'.');
     }
