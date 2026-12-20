@@ -43,6 +43,10 @@ Route::resource('cases', MissingCaseController::class)
 Route::patch('/cases/{case}/status', [CaseStatusController::class, 'update'])
     ->middleware('auth')->name('cases.status');
 
+// F4: Case Poster with QR Code
+Route::get('/cases/{case}/poster', [\App\Http\Controllers\CasePosterController::class, 'show'])
+    ->name('cases.poster');
+
 // F2: Case Verification Workflow (officials and admins only)
 Route::middleware(['auth', 'role:official,admin'])->group(function () {
     Route::get('/verify/cases', [CaseVerificationController::class, 'index'])->name('verify.index');

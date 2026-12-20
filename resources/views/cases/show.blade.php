@@ -30,6 +30,12 @@
         </form>
     @endif
 
+    {{-- F4: poster, and a direct way to report a sighting (F6) --}}
+    @if ($case->canHavePoster())
+        <a href="{{ route('cases.poster', $case) }}" class="btn" target="_blank">Print poster</a>
+        <a href="{{ route('sightings.create', ['case' => $case->id]) }}" class="btn btn-outline">Report a sighting</a>
+    @endif
+
     {{-- F3: buttons for the reporter to move the case forward --}}
     @if ($case->canBeUpdatedBy(auth()->user()) && count($case->ownerNextStatuses()) > 0)
         <h2>Update case status</h2>
