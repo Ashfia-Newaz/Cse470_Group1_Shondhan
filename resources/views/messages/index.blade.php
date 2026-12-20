@@ -4,6 +4,12 @@
 @section('title', 'Messages')
 
 @section('content')
+
+<script type="module">
+    import * as messagingCrypto from '{{ asset('js/messaging-crypto.js') }}';
+    window.messagingCrypto = messagingCrypto;
+</script>
+
 <div class="container">
     <h1>Messages</h1>
     <p>Search for registered users and start a private conversation.</p>
@@ -169,11 +175,11 @@ document.addEventListener('DOMContentLoaded', async function () {
                     item.className = 'border rounded p-2 mb-2';
 
                     const name = document.createElement('strong');
-                    name.textContent = user.name;
-
                     const email = document.createElement('div');
                     email.textContent = user.email;
+                    name.textContent = user.name;
 
+                    
                     const button = document.createElement('button');
                     button.type = 'button';
                     button.className = 'btn btn-primary btn-sm mt-2';
