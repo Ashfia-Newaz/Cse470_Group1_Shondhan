@@ -16,7 +16,15 @@
 
     <div class="card">
         <div class="card-header">
-            <h3>{{ $otherUser->name }}</h3>
+            <h3>
+                {{ $otherUser->name }}
+
+                @if (!$otherUser->isSafe())
+                    <span class="badge" style="background-color: #dc3545; color: white;">
+                        Not Safe
+                    </span>
+                @endif
+            </h3>
             <small>{{ $otherUser->email }}</small>
             <div class="text-muted">
                 Private conversation — encrypted messages
@@ -32,6 +40,12 @@
                         {{ $message->sender_id == auth()->id()
                             ? 'You'
                             : $otherUser->name }}
+
+                        @if ($message->sender_id != auth()->id() && !$otherUser->isSafe())
+                            <span class="badge" style="background-color: #dc3545; color: white;">
+                                Not Safe
+                            </span>
+                        @endif
                     </strong>
 
                     <div class="message-content"
