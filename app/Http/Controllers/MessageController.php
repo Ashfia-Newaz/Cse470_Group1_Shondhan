@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Message;
 use App\Models\Conversation;
+use App\Models\UserBlock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -61,6 +62,22 @@ class MessageController extends Controller
             ]);
         }
 
+        // Prevent messaging if either user has blocked the other
+        $blocked = UserBlock::where(function ($query) use ($myId, $otherId) {
+            $query->where('blocker_id', $myId)
+                ->where('blocked_user_id', $otherId);
+        })->orWhere(function ($query) use ($myId, $otherId) {
+            $query->where('blocker_id', $otherId)
+                ->where('blocked_user_id', $myId);
+        })->exists();
+
+        if ($blocked) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot start a conversation because one of you has blocked the other user.',
+            ], 403);
+        }
+
         $userOneId = min($myId, $otherId);
         $userTwoId = max($myId, $otherId);
 
@@ -86,7 +103,10 @@ class MessageController extends Controller
             return $conversation;
         });
 
-        return response()->json(['success' => true, 'redirect_url' => route('messages.show', $conversation->id)]);
+        return response()->json([
+            'success' => true,
+            'redirect_url' => route('messages.show', $conversation->id)
+        ]);
     }
 
     // Display a conversation
@@ -131,6 +151,27 @@ class MessageController extends Controller
             $conversation->user_two_id === $userId,
             403
         );
+
+        // Identify the other participant
+        $otherId = $conversation->user_one_id === $userId
+            ? $conversation->user_two_id
+            : $conversation->user_one_id;
+
+        // Prevent sending messages if either user has blocked the other
+        $blocked = UserBlock::where(function ($query) use ($userId, $otherId) {
+            $query->where('blocker_id', $userId)
+                ->where('blocked_user_id', $otherId);
+        })->orWhere(function ($query) use ($userId, $otherId) {
+            $query->where('blocker_id', $otherId)
+                ->where('blocked_user_id', $userId);
+        })->exists();
+
+        if ($blocked) {
+            return back()->with(
+                'error',
+                'Messaging is unavailable because one of you has blocked the other.'
+            );
+        }
 
         $data = $request->validate([
             'ciphertext' => 'required|string',

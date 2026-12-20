@@ -61,4 +61,34 @@ class User extends Authenticatable
     {
         return $this->hasMany(Message::class, 'sender_id');
     }
+
+    // Reports submitted by this user
+    public function submittedReports(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reporter_id');
+    }
+
+    // Reports submitted against this user
+    public function receivedReports(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reported_user_id');
+    }
+
+    // Reports reviewed by this admin
+    public function reviewedReports(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reviewed_by');
+    }
+
+    // Users blocked by this user
+    public function blocksCreated(): HasMany
+    {
+        return $this->hasMany(UserBlock::class, 'blocker_id');
+    }
+
+    // Users who blocked this user
+    public function blockedBy(): HasMany
+    {
+        return $this->hasMany(UserBlock::class, 'blocked_user_id');
+    }
 }
