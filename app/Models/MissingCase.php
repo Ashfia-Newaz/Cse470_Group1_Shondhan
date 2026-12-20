@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Services\ImageUploader;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 
 class MissingCase extends Model
@@ -54,6 +56,11 @@ class MissingCase extends Model
 
     // F4: cases with these statuses can have a poster
     public const POSTER_STATUSES = ['active', 'sighting'];
+
+    // F5: an open case is urgent if any of these is true
+    public const URGENT_CHILD_AGE = 12;   // this age or younger
+    public const URGENT_ELDERLY_AGE = 60; // this age or older
+    public const URGENT_DAYS = 7;         // went missing in the last 7 days
 
     public function reporter(): BelongsTo
     {
@@ -111,6 +118,40 @@ class MissingCase extends Model
     public function canHavePoster(): bool
     {
         return in_array($this->status, self::POSTER_STATUSES, true);
+    }
+
+    // F5: one reunion story per case
+    public function reunionStory(): HasOne
+    {
+        return $this->hasOne(ReunionStory::class, 'case_id');
+    }
+
+    // F5: the reporter can write a story after the person is found.
+    // An approved story cannot be edited, so nothing changes without a new check.
+    public function canHaveStoryBy(?User $user): bool
+    {
+        return $this->isReporter($user)
+            && in_array($this->status, ['found', 'closed'], true)
+            && $this->reunionStory?->status !== 'approved';
+    }
+
+    // F5: open cases of children, elderly people or anyone who went missing recently
+    public function scopeUrgent(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['active', 'sighting'])
+            ->where(fn (Builder $q) => $q->where('age', '<=', self::URGENT_CHILD_AGE)
+                ->orWhere('age', '>=', self::URGENT_ELDERLY_AGE)
+                ->orWhere('last_seen_at', '>=', now()->subDays(self::URGENT_DAYS)));
+    }
+
+    // F5: the labels on the front page that say why a case is urgent
+    public function urgentReasons(): array
+    {
+        return array_keys(array_filter([
+            'Child'            => $this->age <= self::URGENT_CHILD_AGE,
+            'Elderly'          => $this->age >= self::URGENT_ELDERLY_AGE,
+            'Recently missing' => $this->last_seen_at->gte(now()->subDays(self::URGENT_DAYS)),
+        ]));
     }
 
     // F1: class diagram method +updateCase()

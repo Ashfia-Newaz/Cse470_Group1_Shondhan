@@ -18,9 +18,7 @@ use App\Http\Controllers\SightingController;
 use App\Http\Controllers\MapController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [\App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 // ---------- Login / Register (guests only) ----------
 Route::middleware('guest')->group(function () {
@@ -46,6 +44,22 @@ Route::patch('/cases/{case}/status', [CaseStatusController::class, 'update'])
 // F4: Case Poster with QR Code
 Route::get('/cases/{case}/poster', [\App\Http\Controllers\CasePosterController::class, 'show'])
     ->name('cases.poster');
+
+// F5: Reunion Stories
+Route::controller(\App\Http\Controllers\ReunionStoryController::class)->group(function () {
+    Route::get('/stories', 'index')->name('stories.index');
+    Route::get('/stories/{story}', 'show')->name('stories.show');
+    Route::middleware('auth')->group(function () {
+        Route::get('/cases/{case}/story', 'create')->name('stories.create');
+        Route::post('/cases/{case}/story', 'store')->name('stories.store');
+        Route::delete('/stories/{story}', 'destroy')->name('stories.destroy');
+    });
+    Route::middleware(['auth', 'role:admin'])->group(function () {
+        Route::get('/admin/stories', 'adminIndex')->name('stories.admin');
+        Route::patch('/admin/stories/{story}/approve', 'approve')->name('stories.approve');
+        Route::patch('/admin/stories/{story}/reject', 'reject')->name('stories.reject');
+    });
+});
 
 // F2: Case Verification Workflow (officials and admins only)
 Route::middleware(['auth', 'role:official,admin'])->group(function () {
