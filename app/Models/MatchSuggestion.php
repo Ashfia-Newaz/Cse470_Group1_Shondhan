@@ -96,7 +96,7 @@ class MatchSuggestion extends Model
         }
 
         // Area: found in the same area (thana) where they were last seen
-        if ($case->area_id && $case->area_id === $person->area_id) {
+        if (self::sameArea($case->area_id, $person->area_id)) {
             $score += 20;
             $factors[] = 'Same area (+20)';
         }
@@ -122,7 +122,7 @@ class MatchSuggestion extends Model
         $score = 0;
         $factors = ['Reported for this case by '.($sighting->reporter->name ?? 'a user')];
 
-        if ($case->area_id && $case->area_id === $sighting->area_id) {
+        if (self::sameArea($case->area_id, $sighting->area_id)) {
             $score += 50;
             $factors[] = 'Seen in the same area (+50)';
         }
@@ -199,6 +199,12 @@ class MatchSuggestion extends Model
     {
         $sighting->loadMissing(['missingCase', 'reporter']);
         self::generateSuggestion($sighting->missingCase, null, $sighting);
+    }
+
+    // A form sends the area as text ("13") but the database gives a number (13), so compare them as numbers
+    private static function sameArea($caseAreaId, $otherAreaId): bool
+    {
+        return $caseAreaId !== null && $otherAreaId !== null && (int) $caseAreaId === (int) $otherAreaId;
     }
 
     // Lower-case words of 4 or more letters, without common filler words
