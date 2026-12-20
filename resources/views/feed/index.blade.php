@@ -19,7 +19,9 @@
         <div class="layout-main">
             <section class="card">
                 <div class="card-head">
-                    <h2>{{ $areaName ? 'Cases in '.$areaName : 'Cases in all areas' }}</h2>
+                    <h2>{{ $areaName ? 'Cases in '.$areaName : 'Cases in all areas' }}
+                        @if ($areaId) @include('partials.follow-button', ['type' => 'area', 'id' => $areaId]) @endif
+                    </h2>
                     <span class="tag">{{ $cases->total() }} {{ \Illuminate\Support\Str::plural('case', $cases->total()) }}</span>
                 </div>
 
@@ -38,7 +40,10 @@
                                 <div class="muted">{{ $case->age }} years · {{ ucfirst($case->gender) }} · last seen {{ $case->last_seen_at->format('d M Y') }}</div>
                             </div>
                         </div>
-                        <a href="{{ route('cases.show', $case) }}" class="btn btn-outline">View case</a>
+                        <div class="actions">
+                            @include('partials.follow-button', ['type' => 'case', 'id' => $case->id])
+                            <a href="{{ route('cases.show', $case) }}" class="btn btn-outline btn-small">View case</a>
+                        </div>
                     </div>
                 @empty
                     <p class="empty">No cases match these filters.</p>
