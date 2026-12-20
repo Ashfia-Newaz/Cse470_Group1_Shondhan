@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\OfficialVerification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-
+use App\Services\NotificationService;
 // F16: Official Account Verification and Badge
 class OfficialVerificationController extends Controller
 {
@@ -85,7 +85,12 @@ class OfficialVerificationController extends Controller
             'role' => $user->role === 'admin' ? 'admin' : 'official',
             'is_verified' => true,
         ])->save();
-
+        NotificationService::sendToUser(
+            $user->id,
+            'official_approved',
+             'Congratulations! Your account has been verified as an official.',
+            route('verification.create')
+        );
         return back()->with('success', $user->name.' is now a verified official.');
     }
 

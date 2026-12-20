@@ -7,6 +7,7 @@ use App\Models\MatchSuggestion;
 use App\Models\MissingCase;
 use App\Models\Sighting;
 use App\Services\ImageUploader;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 // F6: Sighting Reports
@@ -57,8 +58,16 @@ class SightingController extends Controller
         $data['photo'] = ImageUploader::store($request->file('photo'), 'sightings');
         $sighting = Sighting::submitSighting($data, $request->user()->id);
 
-        // F3 (Member 1): an active case moves to "sighting" and the timeline records it
+        // F3: an active case moves to "sighting" and the timeline records it
         $case->markSightingReported($request->user()->id);
+
+        // Notify all users whenever a new sighting is submitted
+        NotificationService::broadcast(
+            'case_sighting',
+            "A new sighting has been reported for {$case->full_name}.",
+            route('cases.show', $case),
+            $request->user()->id
+        );
 
         // F8: score this sighting for the family to review
         MatchSuggestion::matchSighting($sighting);
@@ -143,3 +152,4 @@ class SightingController extends Controller
         ]);
     }
 }
+
