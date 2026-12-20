@@ -72,7 +72,7 @@
         @endif
 
         @yield('content')
-        @vite('resources/js/app.js')
+    
     </main>
 
     <footer class="site-footer">Shondhan © 2026</footer>

@@ -4,6 +4,11 @@
 @section('title', 'Chat with ' . $otherUser->name)
 
 @section('content')
+<script type="module">
+    import * as messagingCrypto from '{{ asset('js/messaging-crypto.js') }}';
+    window.messagingCrypto = messagingCrypto;
+</script>
+
 <div class="container">
     <div class="mb-3">
         <a href="{{ route('messages.index') }}">← Back to Messages</a>
