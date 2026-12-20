@@ -128,4 +128,15 @@ class HelperPointsTest extends TestCase
 
         $this->assertSame('Ayesha Rahman', $this->family->fresh()->name);
     }
+
+    public function test_no_points_for_a_sighting_on_your_own_case(): void
+    {
+        $match = MatchSuggestion::generateSuggestion($this->case, null, $this->sightingBy($this->family));
+
+        $this->actingAs($this->family)->post('/matches/'.$match->id.'/confirm')->assertRedirect();
+
+        $this->assertSame('confirmed', $match->fresh()->status);
+        $this->assertEquals(0, $this->family->fresh()->helper_points);
+        $this->assertSame(0, HelperPointTransaction::count());
+    }
 }

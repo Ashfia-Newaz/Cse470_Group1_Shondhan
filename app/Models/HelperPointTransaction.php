@@ -60,6 +60,11 @@ class HelperPointTransaction extends Model
     // Called by F9 when a sighting is confirmed
     public static function forConfirmedSighting(Sighting $sighting): ?self
     {
+        // No points for a sighting on your own case (the family cannot reward itself)
+        if ((int) $sighting->reporter_id === (int) $sighting->missingCase?->reporter_id) {
+            return null;
+        }
+
         $name = $sighting->missingCase->full_name ?? 'a missing person';
 
         return self::awardPoints($sighting->reporter_id, self::SIGHTING_POINTS, "Confirmed sighting of {$name}", $sighting->id);

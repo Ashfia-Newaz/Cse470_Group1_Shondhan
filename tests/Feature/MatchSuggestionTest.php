@@ -146,4 +146,22 @@ class MatchSuggestionTest extends TestCase
             ->assertSee('Rafi Ahmed')
             ->assertDontSee('Someone Else');
     }
+
+    public function test_same_area_counts_when_the_form_sends_the_area_as_text(): void
+    {
+        $case = $this->makeCase();
+
+        // A real browser form sends every value as text
+        $sighting = \App\Models\Sighting::submitSighting([
+            'case_id' => (string) $case->id, 'area_id' => (string) $this->mirpur->id,
+            'latitude' => '23.8', 'longitude' => '90.36',
+            'sighting_time' => now()->subDay()->format('Y-m-d H:i'),
+            'description' => 'Boy in a blue shirt near the bus stand.',
+        ], User::factory()->create()->id);
+
+        $match = MatchSuggestion::generateSuggestion($case, null, $sighting);
+
+        $this->assertSame(100.0, $match->match_score);
+        $this->assertContains('Seen in the same area (+50)', $match->matching_factors);
+    }
 }
